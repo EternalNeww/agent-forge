@@ -15,7 +15,3 @@ export function accentVar(seed: string): AccentVar {
   }
   return accentVars[hash % accentVars.length] ?? "--accent-blue";
 }
-
-export function accentFill(seed: string) {
-  return `color-mix(in srgb, var(${accentVar(seed)}) 72%, black)`;
-}

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { GitFork, Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Agent } from "@/lib/data/types";
-import { accentFill, accentVar } from "@/lib/accent";
+import { accentVar } from "@/lib/accent";
 import { formatCount, initials } from "@/lib/format";
 
 export function AgentCard({ agent }: { agent: Agent }) {
@@ -12,28 +11,21 @@ export function AgentCard({ agent }: { agent: Agent }) {
   return (
     <Link
       href={`/agents/${agent.slug}`}
-      className="block h-full rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/80"
+      className="block h-full rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
     >
-      <Card className="h-full rounded-panel transition-colors duration-fast ease-standard hover:border-[var(--border-primary)]">
-        <CardContent className="flex h-full flex-col gap-4">
+      <Card className="agent-tile h-full rounded-panel bg-pane">
+        <CardContent className="flex h-full flex-col gap-3">
           <div className="flex items-start gap-3">
-            <span
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-hint font-medium text-white"
-              style={{ backgroundColor: accentFill(agent.slug) }}
-              aria-hidden="true"
-            >
+            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-primary)] font-mono text-hint text-ink">
               {initials(agent.author.username)}
+              <span
+                className="reveal-dot absolute -top-0.5 -right-0.5 size-1.5 rounded-full"
+                style={{ backgroundColor: `var(${accentVar(agent.slug)})` }}
+              />
             </span>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-title-sm">{agent.name}</h3>
-                {agent.stars >= 140 ? (
-                  <span className="rounded-pill bg-[color-mix(in_srgb,var(--accent-raspberry)_82%,black)] px-2 py-0.5 text-hint font-medium text-white">
-                    Populaire
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-1 line-clamp-3 text-body text-[var(--ink-secondary)]">
+              <h3 className="text-title-sm">{agent.name}</h3>
+              <p className="mt-1 line-clamp-2 text-chrome text-[var(--ink-secondary)]">
                 {agent.shortDescription}
               </p>
             </div>
@@ -41,28 +33,30 @@ export function AgentCard({ agent }: { agent: Agent }) {
 
           <div className="flex flex-wrap gap-1.5">
             {agent.models.slice(0, 2).map((model) => (
-              <Badge
+              <span
                 key={model}
-                variant="secondary"
-                className="bg-[color-mix(in_srgb,var(--accent-violet)_14%,transparent)] text-[color-mix(in_srgb,var(--accent-violet)_76%,black)] dark:text-accent-violet"
+                className="inline-flex h-7 items-center rounded-pill border border-[var(--border-secondary)] px-2.5 font-mono text-hint text-[var(--ink-secondary)]"
               >
                 {model}
-              </Badge>
+              </span>
             ))}
-            {extraModels > 0 ? <Badge variant="outline">+{extraModels}</Badge> : null}
+            {extraModels > 0 ? (
+              <span className="inline-flex h-7 items-center rounded-pill border border-[var(--border-secondary)] px-2 font-mono text-hint text-[var(--ink-tertiary)]">
+                +{extraModels}
+              </span>
+            ) : null}
           </div>
 
           <div className="mt-auto flex items-end justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               {agent.tags.slice(0, 3).map((tag) => (
-                <Badge
+                <span
                   key={tag}
-                  variant="outline"
-                  className="border-transparent bg-[color-mix(in_srgb,var(--chip)_14%,transparent)] text-[color-mix(in_srgb,var(--chip)_76%,black)] dark:text-[var(--chip)]"
-                  style={{ ["--chip" as string]: `var(${accentVar(tag)})` }}
+                  className="inline-flex h-7 items-center gap-1.5 rounded-pill border border-[var(--border-secondary)] bg-pane px-2.5 text-hint text-[var(--ink-secondary)]"
                 >
+                  <span className="size-1 rounded-full bg-[color-mix(in_srgb,var(--ink)_35%,transparent)]" />
                   {tag}
-                </Badge>
+                </span>
               ))}
             </div>
             <div className="flex shrink-0 items-center gap-3 font-mono text-hint text-[var(--ink-tertiary)]">

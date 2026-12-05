@@ -4,14 +4,8 @@ import { Eye, GitFork, Star } from "lucide-react";
 import { Markdown } from "@/components/agents/markdown";
 import { Badge } from "@/components/ui/badge";
 import type { Agent } from "@/lib/data/types";
-import { accentFill, accentVar } from "@/lib/accent";
+import { accentVar } from "@/lib/accent";
 import { formatCount, formatDate, initials, toolTypeLabel } from "@/lib/format";
-
-function toolChip(type: Agent["tools"][number]["type"]) {
-  if (type === "mcp") return "--accent-blue";
-  if (type === "api") return "--accent-ember";
-  return "--accent-violet";
-}
 
 export function AgentDetail({
   agent,
@@ -32,11 +26,12 @@ export function AgentDetail({
               </Badge>
             </div>
             <div className="flex items-center gap-2 text-chrome text-[var(--ink-secondary)]">
-              <span
-                className="flex size-9 items-center justify-center rounded-full text-hint font-medium text-white"
-                style={{ backgroundColor: accentFill(agent.author.username) }}
-              >
+              <span className="relative flex size-9 items-center justify-center rounded-full border border-[var(--border-primary)] font-mono text-hint text-ink">
                 {initials(agent.author.username)}
+                <span
+                  className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full"
+                  style={{ backgroundColor: `var(${accentVar(agent.slug)})` }}
+                />
               </span>
               <span>par {agent.author.username}</span>
               <span aria-hidden="true">·</span>
@@ -68,7 +63,7 @@ export function AgentDetail({
         {agent.parentSlug ? (
           <p className="text-chrome text-[var(--ink-secondary)]">
             Fork de{" "}
-            <Link href={`/agents/${agent.parentSlug}`} className="text-accent-blue underline-offset-2 hover:underline">
+            <Link href={`/agents/${agent.parentSlug}`} className="underline decoration-[var(--border-primary)] underline-offset-4 hover:decoration-ink">
               {agent.parentName ?? agent.parentSlug}
             </Link>
           </p>
@@ -90,11 +85,7 @@ export function AgentDetail({
         <h2 className="text-section">Modèles</h2>
         <div className="flex flex-wrap gap-2">
           {agent.models.map((model) => (
-            <Badge
-              key={model}
-              variant="secondary"
-              className="bg-[color-mix(in_srgb,var(--accent-violet)_14%,transparent)] text-[color-mix(in_srgb,var(--accent-violet)_76%,black)] dark:text-accent-violet"
-            >
+            <Badge key={model} variant="outline" className="font-mono">
               {model}
             </Badge>
           ))}
@@ -108,10 +99,8 @@ export function AgentDetail({
             <li key={`${tool.type}-${tool.name}`} className="rounded-panel border border-border bg-pane p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-chrome font-medium">{tool.name}</span>
-                <span
-                  className="accent-chip rounded-pill px-2 py-0.5 text-hint font-medium"
-                  style={{ ["--chip" as string]: `var(${toolChip(tool.type)})` }}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-pill border border-[var(--border-primary)] px-2 py-0.5 text-hint text-[var(--ink-secondary)]">
+                  <span className="size-1 rounded-full bg-[color-mix(in_srgb,var(--ink)_40%,transparent)]" />
                   {toolTypeLabel(tool.type)}
                 </span>
               </div>
@@ -125,12 +114,9 @@ export function AgentDetail({
         <h2 className="text-section">Tags</h2>
         <div className="flex flex-wrap gap-2">
           {agent.tags.map((tag) => (
-            <Link key={tag} href={`/?tag=${encodeURIComponent(tag)}`}>
-              <Badge
-                variant="outline"
-                className="border-transparent bg-[color-mix(in_srgb,var(--chip)_14%,transparent)] text-[color-mix(in_srgb,var(--chip)_76%,black)] dark:text-[var(--chip)]"
-                style={{ ["--chip" as string]: `var(${accentVar(tag)})` }}
-              >
+            <Link key={tag} href={`/agents?tag=${encodeURIComponent(tag)}`}>
+              <Badge variant="outline">
+                <span className="size-1 rounded-full bg-[color-mix(in_srgb,var(--ink)_40%,transparent)]" />
                 {tag}
               </Badge>
             </Link>

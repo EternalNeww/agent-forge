@@ -8,8 +8,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-[color-mix(in_srgb,var(--accent-blue)_14%,transparent)] text-[color-mix(in_srgb,var(--accent-blue)_76%,black)] dark:text-accent-blue",
+        default: "bg-primary text-primary-foreground",
         secondary:
           "bg-[color-mix(in_srgb,var(--wash)_8%,transparent)] text-[var(--ink-secondary)]",
         destructive: "bg-destructive text-white",

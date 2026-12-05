@@ -9,7 +9,7 @@ export default function NotFound() {
         Cette adresse ne correspond à aucune page du catalogue.
       </p>
       <Button asChild className="mt-6">
-        <Link href="/">Retour aux agents</Link>
+        <Link href="/agents">Retour aux agents</Link>
       </Button>
     </main>
   );

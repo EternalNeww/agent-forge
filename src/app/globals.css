@@ -324,12 +324,88 @@
   }
 
   body {
-    background: var(--canvas);
+    background-color: var(--canvas);
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--ink) 18%, transparent) 0.85px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--leading-body);
     font-weight: 425;
     letter-spacing: var(--tracking-body);
+  }
+}
+
+@layer components {
+  .agent-tile {
+    transition: transform 180ms var(--ease-standard), border-color 180ms var(--ease-standard);
+  }
+
+  .agent-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-primary);
+  }
+
+  .reveal-dot {
+    transform: scale(0.4);
+    opacity: 0;
+    transition: transform 180ms var(--ease-spring), opacity 180ms var(--ease-standard);
+  }
+
+  .agent-tile:hover .reveal-dot {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .catalogue-in {
+    animation: catalogue-in 220ms var(--ease-standard);
+  }
+
+  .fork-mark {
+    width: 10px;
+    height: 8px;
+    background:
+      radial-gradient(circle at 2px 50%, var(--on-primary) 2px, transparent 2.4px),
+      radial-gradient(circle at 8px 50%, var(--on-primary) 2px, transparent 2.4px);
+    transition: transform 260ms var(--ease-spring);
+  }
+
+  .fork-split .fork-mark {
+    transform: scaleX(1.7);
+  }
+
+  .copy-burst {
+    position: absolute;
+    inset: -8px;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--ink) 1.1px, transparent 1.3px);
+    background-size: 9px 9px;
+    animation: copy-burst 420ms var(--ease-standard) forwards;
+  }
+}
+
+@keyframes catalogue-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes copy-burst {
+  from {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.12);
   }
 }

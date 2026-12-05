@@ -9,7 +9,7 @@ export default function AgentNotFound() {
         Le lien est peut-être ancien, ou le slug a changé.
       </p>
       <Button asChild className="mt-6">
-        <Link href="/">Retour aux agents</Link>
+        <Link href="/agents">Retour aux agents</Link>
       </Button>
     </main>
   );
