@@ -25,11 +25,11 @@ export default async function Home({
     redirect("/agents");
   }
 
-  const stars = agents.reduce((sum, agent) => sum + agent.stars, 0);
+  const copies = agents.reduce((sum, agent) => sum + agent.copies, 0);
 
   return (
     <main>
-      <Landing featured={featured} example={example} count={agents.length} stars={stars} />
+      <Landing featured={featured} example={example} count={agents.length} stars={copies} />
     </main>
   );
 }

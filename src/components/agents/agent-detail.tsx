@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Eye, GitFork, Star } from "lucide-react";
+import { GitFork } from "lucide-react";
 import { Markdown } from "@/components/agents/markdown";
 import { Badge } from "@/components/ui/badge";
 import type { Agent } from "@/lib/data/types";
@@ -40,10 +40,8 @@ export function AgentDetail({
           </div>
           <dl className="flex gap-4 font-mono text-hint text-[var(--ink-tertiary)]">
             <div>
-              <dt className="flex items-center gap-1">
-                <Star className="size-3.5" strokeWidth={1.5} /> Étoiles
-              </dt>
-              <dd className="mt-1 text-chrome text-ink">{formatCount(agent.stars)}</dd>
+              <dt>Copies</dt>
+              <dd className="mt-1 text-chrome text-ink">{formatCount(agent.copies)}</dd>
             </div>
             <div>
               <dt className="flex items-center gap-1">
@@ -52,10 +50,8 @@ export function AgentDetail({
               <dd className="mt-1 text-chrome text-ink">{formatCount(agent.forks)}</dd>
             </div>
             <div>
-              <dt className="flex items-center gap-1">
-                <Eye className="size-3.5" strokeWidth={1.5} /> Vues
-              </dt>
-              <dd className="mt-1 text-chrome text-ink">{formatCount(agent.views)}</dd>
+              <dt>J&apos;aime</dt>
+              <dd className="mt-1 text-chrome text-ink">{formatCount(agent.likes)}</dd>
             </div>
           </dl>
         </div>
@@ -81,16 +77,9 @@ export function AgentDetail({
         <Markdown content={agent.longDescription} />
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-section">Modèles</h2>
-        <div className="flex flex-wrap gap-2">
-          {agent.models.map((model) => (
-            <Badge key={model} variant="outline" className="font-mono">
-              {model}
-            </Badge>
-          ))}
-        </div>
-      </section>
+      {agent.models.length > 0 ? (
+        <p className="font-mono text-hint text-[var(--ink-tertiary)]">Modèles · {agent.models.join(", ")}</p>
+      ) : null}
 
       <section className="space-y-3">
         <h2 className="text-section">Outils & connexions</h2>

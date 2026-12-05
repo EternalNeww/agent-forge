@@ -2,7 +2,10 @@ import Link from "next/link";
 import { AgentCard } from "@/components/agents/agent-card";
 import { DotField } from "@/components/home/dot-field";
 import { CountUp } from "@/components/home/count-up";
+import { NodeLine, OrbRow } from "@/components/motif";
+import { ShareBuildButton } from "@/components/share-build-button";
 import { Button } from "@/components/ui/button";
+import { site } from "@/config/site";
 import type { Agent } from "@/lib/data/types";
 
 const steps = [
@@ -53,8 +56,10 @@ export function Landing({
         <span aria-hidden="true" className="pointer-events-none absolute top-8 right-[8%] hidden size-2 rounded-full bg-accent-ember lg:block" />
 
         <div className="relative lg:col-span-7 lg:pr-8">
-          <p className="font-mono text-hint tracking-[0.12em] text-[var(--ink-tertiary)] uppercase">
-            Agent-Forge
+          <OrbRow />
+          <NodeLine className="mt-4 h-6 w-40" />
+          <p className="mt-4 font-mono text-hint tracking-[0.12em] text-[var(--ink-tertiary)] uppercase">
+            {site.name}
           </p>
           <h1 className="mt-4 max-w-[12ch] text-[clamp(46px,6.4vw,88px)] leading-[0.92] font-semibold tracking-[-0.045em]">
             Une forge pour les builds d&apos;agents.
@@ -65,11 +70,9 @@ export function Landing({
             plateforme — on partage la fiche.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" className="h-11 px-4">
-              <Link href="/agents">Voir le catalogue</Link>
-            </Button>
+            <ShareBuildButton label="Copier la config" />
             <Button asChild variant="outline" size="lg" className="h-11 px-4">
-              <Link href="/publish">Publier un build</Link>
+              <Link href="/agents">Explorer les agents</Link>
             </Button>
           </div>
           <dl className="mt-10 flex gap-8 border-t border-[var(--border-tertiary)] pt-4">
@@ -80,7 +83,7 @@ export function Landing({
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-hint tracking-[0.08em] text-[var(--ink-tertiary)] uppercase">Étoiles</dt>
+              <dt className="font-mono text-hint tracking-[0.08em] text-[var(--ink-tertiary)] uppercase">Copies</dt>
               <dd className="mt-1 text-title-md">
                 <CountUp value={stars} />
               </dd>

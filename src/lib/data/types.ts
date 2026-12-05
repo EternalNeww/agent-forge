@@ -13,7 +13,7 @@ export type Profile = {
   githubId: string | null;
 };
 
-export type Agent = {
+export type AgentSeed = {
   id: string;
   slug: string;
   name: string;
@@ -37,6 +37,35 @@ export type Agent = {
   updatedAt: string;
 };
 
+export type Agent = AgentSeed & {
+  copies: number;
+  likes: number;
+  content: string;
+  contentHash: string;
+  license: string | null;
+  verified: boolean;
+  suspicious: boolean;
+};
+
+export type Period = "7" | "30" | "all";
+export type Board = "profiles" | "copies" | "forks" | "likes";
+
+export type ProfileRank = {
+  username: string;
+  score: number;
+  agents: number;
+  forks: number;
+  likes: number;
+  copies: number;
+};
+
+export type AgentRank = {
+  slug: string;
+  name: string;
+  author: string;
+  value: number;
+};
+
 export type AgentSort = "popular" | "recent";
 
 export type AgentListQuery = {
@@ -57,6 +86,11 @@ export type AgentDraft = {
   tags: string[];
   version: string;
   parentId: string | null;
+  content: string;
+  contentHash: string;
+  license: string | null;
+  verified: boolean;
+  suspicious: boolean;
 };
 
 export type TagCount = {

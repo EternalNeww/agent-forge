@@ -85,6 +85,11 @@ export function draftFromForm(values: AgentFormValues): AgentDraft {
     tags: values.tags,
     version: values.version,
     parentId: values.parentId,
+    content: "",
+    contentHash: "",
+    license: null,
+    verified: false,
+    suspicious: false,
   };
 }
 

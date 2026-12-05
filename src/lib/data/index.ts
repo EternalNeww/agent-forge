@@ -1,4 +1,4 @@
-import type { AgentDraft, AgentListQuery } from "@/lib/data/types";
+import type { AgentDraft, AgentListQuery, Board, Period } from "@/lib/data/types";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import * as mock from "@/lib/data/mock";
 
@@ -30,6 +30,36 @@ export async function recordView(slug: string) {
 export async function createAgent(draft: AgentDraft, authorId: string) {
   const repo = await repository();
   return repo.createAgent(draft, authorId);
+}
+
+export async function recordCopy(slug: string, actor: string) {
+  const repo = await repository();
+  return repo.recordCopy(slug, actor);
+}
+
+export async function toggleLike(slug: string, actor: string) {
+  const repo = await repository();
+  return repo.toggleLike(slug, actor);
+}
+
+export async function hasLike(slug: string, actor: string) {
+  const repo = await repository();
+  return repo.hasLike(slug, actor);
+}
+
+export async function reportAgent(slug: string, reason: string) {
+  const repo = await repository();
+  return repo.reportAgent(slug, reason);
+}
+
+export async function leaderboard(board: Board, period: Period) {
+  const repo = await repository();
+  return repo.leaderboard(board, period);
+}
+
+export async function profileByUsername(username: string) {
+  const repo = await repository();
+  return repo.profileByUsername(username);
 }
 
 export async function suggestForkSlug(slug: string) {

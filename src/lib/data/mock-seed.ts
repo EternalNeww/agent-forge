@@ -1,4 +1,4 @@
-import type { Agent, Profile } from "@/lib/data/types";
+import type { AgentSeed, Profile } from "@/lib/data/types";
 
 const lea: Profile = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -79,7 +79,7 @@ const julien: Profile = {
 
 const researchId = "c1111111-1111-4111-8111-111111111111";
 
-export const seedAgents: Agent[] = [
+export const seedAgents: AgentSeed[] = [
   {
     id: researchId,
     slug: "research-agent",

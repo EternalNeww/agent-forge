@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
+import { site } from "@/config/site";
 import { SearchHotkey } from "@/components/search-hotkey";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -23,11 +24,18 @@ const geistMono = Geist_Mono({
 const themeScript = `try{var t=localStorage.getItem("agent-forge-theme");var dark=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);}catch(e){}`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: {
-    default: "Agent-Forge",
-    template: "%s — Agent-Forge",
+    default: site.name,
+    template: `%s — ${site.name}`,
   },
-  description: "Partagez et découvrez des builds d'agents IA : rôle, modèles et connexions.",
+  description: site.tagline,
+  openGraph: {
+    title: site.name,
+    description: site.tagline,
+    url: site.url,
+    siteName: site.name,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
