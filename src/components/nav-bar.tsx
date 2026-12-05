@@ -31,7 +31,6 @@ export function NavBar({
 
   const links = [
     { href: "/agents", label: "Explorer" },
-    { href: "/graph", label: "Graphe" },
     { href: "/classement", label: "Classement" },
   ];
 

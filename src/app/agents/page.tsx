@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AgentCard } from "@/components/agents/agent-card";
-import { NodeLine } from "@/components/motif";
 import { AgentFilterSidebar, AgentSearch } from "@/components/agents/agent-filters";
 import { FocusSearch } from "@/components/search-hotkey";
 import { listAgents, listTags } from "@/lib/data";
@@ -35,8 +34,7 @@ export default async function AgentsPage({
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
       <FocusSearch />
-      <NodeLine className="h-6 w-40" />
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">Catalogue</p>
           <h1 className="mt-2 text-[clamp(36px,4vw,56px)] leading-[0.95] font-semibold tracking-[-0.04em]">

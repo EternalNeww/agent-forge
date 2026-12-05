@@ -48,6 +48,9 @@ export type WorkflowStep = {
   order: number;
   title: string;
   detail: string;
+  actor?: string | null;
+  via?: string | null;
+  condition?: string | null;
 };
 
 export type SetupSpec = {
@@ -264,6 +267,9 @@ function readWorkflow(value: unknown): WorkflowStep[] {
       order: typeof record.order === "number" ? record.order : index + 1,
       title,
       detail: readString(record, "detail", "description") ?? title,
+      actor: readString(record, "actor", "who") ?? null,
+      via: readString(record, "via", "tool") ?? null,
+      condition: readString(record, "condition") ?? null,
     };
   });
 }
@@ -652,6 +658,9 @@ export function renderBuild(source: BuildSource) {
       order: step.order,
       title: step.title,
       detail: step.detail,
+      ...(step.actor ? { actor: step.actor } : {}),
+      ...(step.via ? { via: step.via } : {}),
+      ...(step.condition ? { condition: step.condition } : {}),
     })),
     setup: source.setup,
     example_run: { input: source.exampleRun.input, output: source.exampleRun.output },

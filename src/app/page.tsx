@@ -20,16 +20,14 @@ export default async function Home({
 
   const agents = await listAgents({ sort: "popular" });
   const featured = agents.slice(0, 4);
-  const example = (await getAgentBySlug("code-reviewer")) ?? agents[0];
+  const example = (await getAgentBySlug("marketing-supervisor")) ?? agents[0];
   if (!example) {
     redirect("/agents");
   }
 
-  const copies = agents.reduce((sum, agent) => sum + agent.copies, 0);
-
   return (
     <main>
-      <Landing featured={featured} example={example} count={agents.length} stars={copies} />
+      <Landing featured={featured} example={example} />
     </main>
   );
 }

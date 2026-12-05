@@ -1,6 +1,6 @@
 "use client";
 
-/** Parked with the bot silhouettes. The landing uses HeroGraph. */
+/** Parked with the bot silhouettes. Not rendered. */
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Bot, botShapes, type BotShape } from "@/components/bot";

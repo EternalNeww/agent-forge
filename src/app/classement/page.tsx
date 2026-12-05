@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NodeLine } from "@/components/motif";
 import { site } from "@/config/site";
 import { leaderboard } from "@/lib/data";
 import type { AgentRank, Board, Period, ProfileRank } from "@/lib/data/types";
@@ -44,10 +43,7 @@ export default async function ClassementPage({
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
-      <NodeLine className="h-7 w-48" />
-      <h1 className="mt-4 text-[clamp(40px,5vw,72px)] leading-[0.92] font-semibold tracking-[-0.045em]">
-        Classement
-      </h1>
+      <h1 className="text-3xl font-semibold tracking-[-0.03em] text-ink">Classement</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         {boards.map((item) => (
           <Link
