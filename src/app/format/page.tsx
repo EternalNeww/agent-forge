@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ShareBuildButton } from "@/components/share-build-button";
+import { site } from "@/config/site";
+import { agentTemplate } from "@/lib/agent-file";
+
+export const metadata: Metadata = {
+  title: "Format AGENT.md",
+  description: `Le fichier agent-forge/v1 pour publier un build sur ${site.name}.`,
+};
+
+export default function FormatPage() {
+  return (
+    <main className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-10 lg:px-12">
+      <div className="lg:col-span-5">
+        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">format agent-forge/v1</p>
+        <h1 className="mt-3 text-[clamp(36px,4vw,56px)] leading-[0.95] font-semibold tracking-[-0.04em]">AGENT.md</h1>
+        <div className="mt-6 space-y-4 text-body text-[var(--ink-secondary)]">
+          <p>
+            Un build, un fichier. Le YAML décrit les agents, les outils, les connexions, l&apos;horaire et l&apos;installation.
+            Le Markdown porte le prompt de chaque agent, sous un titre <span className="font-mono text-ink">## id</span>.
+          </p>
+          <p>Un seul agent ou plusieurs. Les autres builds publiés se lient par leur slug, et deviennent des arêtes du graphe.</p>
+          <p>Les secrets sont refusés. On écrit le nom de la variable, jamais sa valeur.</p>
+          <p>
+            <Link href="/format/schema.json" className="text-ink underline decoration-[var(--border-primary)] underline-offset-4">
+              Schéma JSON
+            </Link>
+            {" · "}
+            <Link href="/AGENT.template.md" className="text-ink underline decoration-[var(--border-primary)] underline-offset-4">
+              Modèle
+            </Link>
+          </p>
+          <ShareBuildButton label="Copier le prompt d'export" />
+        </div>
+      </div>
+      <pre className="mt-8 min-w-0 overflow-x-auto rounded-panel border border-border bg-pane p-5 font-mono text-[13px] leading-6 lg:col-span-7 lg:mt-0">
+        {agentTemplate}
+      </pre>
+    </main>
+  );
+}

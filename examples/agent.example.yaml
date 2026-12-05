@@ -1,0 +1,26 @@
+name: Agent de triage
+slug: agent-de-triage
+short_description: Classe les messages entrants et prépare une réponse ou une escalade.
+long_description: |
+  ## Rôle
+  L'agent lit une boîte partagée et propose un classement.
+
+  ## Déroulé
+  1. Lire les messages non traités.
+  2. Proposer une catégorie et un brouillon.
+  3. Laisser l'envoi à un humain.
+use_case: Trier une boîte support avant l'ouverture de l'équipe.
+models:
+  - gpt-4.1-mini
+tools:
+  - name: inbox
+    type: api
+    description: Lecture des messages non traités
+  - name: labels
+    type: custom
+    description: Proposition de catégorie
+config_url: https://github.com/agent-forge-examples/agent-de-triage
+tags:
+  - support
+  - productivité
+version: 0.1.0

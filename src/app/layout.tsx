@@ -1,29 +1,59 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
+import { site } from "@/config/site";
+import { SearchHotkey } from "@/components/search-hotkey";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
+  display: "swap",
+  axes: ["opsz"],
+  weight: "variable",
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+  weight: "variable",
 });
 
+const themeScript = `try{var t=localStorage.getItem("agent-forge-theme");var dark=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);}catch(e){}`;
+
 export const metadata: Metadata = {
-  title: "Agent-Forge",
-  description: "Partagez et découvrez des builds d'agents IA",
+  metadataBase: new URL(site.url),
+  title: {
+    default: site.name,
+    template: `%s — ${site.name}`,
+  },
+  description: site.tagline,
+  openGraph: {
+    title: site.name,
+    description: site.tagline,
+    url: site.url,
+    siteName: site.name,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-canvas text-ink">
+        <SearchHotkey />
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
+      </body>
     </html>
   );
 }
