@@ -2,46 +2,44 @@
 
 Le nom du site se change à un seul endroit : `name` dans `src/config/site.ts`.
 
-VPS : `147.79.118.249`. L'application écoute sur `127.0.0.1:3020` via pm2.
+VPS : `147.79.118.249`. L'application écoute sur `127.0.0.1:3020` via pm2 (Node 20). PostgreSQL 15 tourne sur la même machine : rôle et base `agentforge`, `127.0.0.1:5432`.
 
 ## Checklist
 
 1. Acheter le domaine.
 2. DNS : un enregistrement A vers `147.79.118.249`.
-3. Créer un projet Supabase.
-4. Dans le SQL Editor, exécuter `supabase/schema.sql`.
-5. GitHub → OAuth App.
-   - Homepage : `https://VOTRE_DOMAINE`
-   - Authorization callback URL : `https://VOTRE_PROJECT.supabase.co/auth/v1/callback`
-   - Coller Client ID et secret dans Supabase → Authentication → GitHub.
-6. Supabase → Authentication → URL configuration.
-   - Site URL : `https://VOTRE_DOMAINE`
-   - Redirect : `https://VOTRE_DOMAINE/auth/callback`
-7. Sur le serveur, dans le dossier de l'app :
+3. Créer une OAuth App GitHub : [https://github.com/settings/applications/new](https://github.com/settings/applications/new)
+   - Homepage URL : l'URL du site (`https://VOTRE_DOMAINE`)
+   - Authorization callback URL : `https://VOTRE_DOMAINE/api/auth/callback/github`
+4. Sur le serveur, dans le fichier d'environnement de l'app (`/var/www/agent-forge/.env.production.local`, ou `.env.production.local` à la racine du dossier servi par pm2). `DATABASE_URL` y est déjà. Ajouter :
 
 ```bash
-cp .env.example .env.production
-```
-
-Remplir :
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=https://VOTRE_PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=VOTRE_CLE_ANON
+AUTH_SECRET=$(openssl rand -base64 32)
+AUTH_GITHUB_ID=CLIENT_ID_GITHUB
+AUTH_GITHUB_SECRET=CLIENT_SECRET_GITHUB
+AUTH_URL=https://VOTRE_DOMAINE
+AUTH_TRUST_HOST=true
 NEXT_PUBLIC_SITE_URL=https://VOTRE_DOMAINE
 PORT=3020
 ```
 
-8. Construire et relancer :
+5. Appliquer le schéma et les agents de démo (idempotent). Les scripts lisent `DATABASE_URL` dans l'environnement, puis dans `.env.production.local` :
 
 ```bash
 npm install
+npm run db:migrate
+npm run db:seed
+```
+
+6. Construire et relancer :
+
+```bash
 npm run build
-pm2 restart agent-forge || pm2 start ecosystem.config.cjs
+pm2 restart agent-forge || PORT=3020 pm2 start ecosystem.config.cjs
 pm2 save
 ```
 
-9. Brancher le domaine (sudo, ne touche pas les autres sites Nginx) :
+7. Brancher le domaine (sudo, ne touche pas les autres sites Nginx) :
 
 ```bash
 sudo bash scripts/setup-domain.sh VOTRE_DOMAINE vous@exemple.com
@@ -51,6 +49,6 @@ Le script écrit `/etc/nginx/sites-available/VOTRE_DOMAINE`, crée le lien dans 
 
 ## Vérifier
 
-- `https://VOTRE_DOMAINE` affiche l'accueil.
+- `https://VOTRE_DOMAINE` affiche l'accueil, avec les 12 agents de démo après le seed.
 - `https://VOTRE_DOMAINE/agents` liste le catalogue.
-- La connexion GitHub revient sur `/auth/callback`.
+- « Continuer avec GitHub » revient sur `/api/auth/callback/github`, puis crée l'utilisateur dans `users`.

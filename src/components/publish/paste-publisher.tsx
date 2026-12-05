@@ -108,7 +108,7 @@ export function PastePublisher({
       <div className="space-y-4">
         {!configured ? (
           <p className="rounded-panel border border-border bg-pane px-4 py-3 text-chrome">
-            La publication enregistre la fiche seulement quand Supabase est configuré. Le collage, la validation et l&apos;aperçu fonctionnent déjà.
+            La publication enregistre la fiche seulement quand PostgreSQL est configuré. Le collage, la validation et l&apos;aperçu fonctionnent déjà.
           </p>
         ) : null}
         {parent ? (

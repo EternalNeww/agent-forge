@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { actorId } from "@/lib/actor";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { toggleLike } from "@/lib/data";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { hasDatabase } from "@/lib/db/client";
 
 export async function POST(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
-  if (isSupabaseConfigured()) {
+  if (hasDatabase()) {
     const user = await getCurrentUser();
-    if (!user) {
+    if (!user?.id) {
       return NextResponse.json({ ok: false, error: "Connectez-vous pour aimer un agent." }, { status: 401 });
     }
     const result = await toggleLike(slug, user.id);

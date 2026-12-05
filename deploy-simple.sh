@@ -34,7 +34,7 @@ npm install
 if [ ! -f .env ]; then
   echo "=== Pas de .env ==="
   echo "L'app démarre avec le catalogue mock."
-  echo "Pour activer Supabase : cp .env.example .env, remplir les clés, puis relancer ce script."
+  echo "Pour PostgreSQL et GitHub : remplir .env.production.local (DATABASE_URL, AUTH_*), puis npm run db:migrate && npm run db:seed."
 fi
 
 echo "=== Build ==="

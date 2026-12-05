@@ -132,7 +132,7 @@ export async function recordView(slug: string): Promise<void> {
 export async function createAgent(draft: AgentDraft, authorId: string): Promise<Agent> {
   void draft;
   void authorId;
-  throw new Error("Supabase n'est pas configuré");
+  throw new Error("PostgreSQL n'est pas configuré");
 }
 
 function since(period: Period) {
@@ -172,7 +172,8 @@ export async function hasLike(slug: string, actor: string) {
   return likeKeys.has(`${actor}:${slug}`);
 }
 
-export async function reportAgent(slug: string, reason: string) {
+export async function reportAgent(slug: string, reason: string, reporterId?: string | null) {
+  void reporterId;
   if (!store.some((item) => item.slug === slug)) return { ok: false as const, error: "Agent introuvable." };
   reports.push({ slug, reason: reason.slice(0, 500), at: new Date().toISOString() });
   return { ok: true as const };

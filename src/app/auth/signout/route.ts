@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/auth";
 
 export async function POST(request: Request) {
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
+  if (process.env.AUTH_SECRET) {
+    await signOut({ redirectTo: "/" });
   }
   return NextResponse.redirect(new URL("/", request.url), { status: 303 });
 }

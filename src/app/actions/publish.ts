@@ -1,10 +1,9 @@
 "use server";
 
-import { ensureProfile, getCurrentUser } from "@/lib/auth/current-user";
-import { createAgent, getAgentBySlug } from "@/lib/data";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { createAgent, getAgentBySlug, listAgents } from "@/lib/data";
 import { reviewAgentFile, type FileReview } from "@/lib/agent-file";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { hasDatabase } from "@/lib/db/client";
 
 export type PublishSourceResult =
   | { ok: true; slug: string }
@@ -25,28 +24,28 @@ export async function publishSource(input: {
   if (review.warnings.length && !input.confirmWarnings) {
     return { ok: false, error: "Confirmez l'avertissement pour publier.", review };
   }
-  if (!isSupabaseConfigured()) {
+  if (!hasDatabase()) {
     return {
       ok: false,
-      error: "Fichier valide. La publication sera enregistrée quand Supabase sera configuré.",
+      error: "Fichier valide. La publication sera enregistrée quand PostgreSQL sera configuré.",
       review,
     };
   }
 
   const user = await getCurrentUser();
-  if (!user) return { ok: false, error: "Connectez-vous pour publier." };
+  if (!user?.id) return { ok: false, error: "Connectez-vous pour publier." };
 
   if (input.parentId) {
-    const supabase = await createClient();
-    const { data } = await supabase.from("agents").select("id").eq("id", input.parentId).maybeSingle();
-    if (!data) return { ok: false, error: "L'agent d'origine est introuvable." };
+    const catalogue = await listAgents();
+    if (!catalogue.some((agent) => agent.id === input.parentId)) {
+      return { ok: false, error: "L'agent d'origine est introuvable." };
+    }
   }
 
   const existing = await getAgentBySlug(review.file.slug);
   if (existing) return { ok: false, error: "Ce slug est déjà utilisé." };
 
   try {
-    await ensureProfile(user);
     const agent = await createAgent(
       {
         slug: review.file.slug,
@@ -69,7 +68,14 @@ export async function publishSource(input: {
       user.id,
     );
     return { ok: true, slug: agent.slug };
-  } catch {
+  } catch (error) {
+    const code =
+      typeof error === "object" && error && "code" in error
+        ? String(error.code)
+        : typeof error === "object" && error && "cause" in error && typeof error.cause === "object" && error.cause && "code" in error.cause
+          ? String(error.cause.code)
+          : "";
+    if (code === "23505") return { ok: false, error: "Ce slug est déjà utilisé." };
     return { ok: false, error: "Publication impossible pour le moment." };
   }
 }

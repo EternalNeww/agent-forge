@@ -1,10 +1,10 @@
 import type { AgentDraft, AgentListQuery, Board, Period } from "@/lib/data/types";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { hasDatabase } from "@/lib/db/client";
 import * as mock from "@/lib/data/mock";
 
 async function repository() {
-  if (!isSupabaseConfigured()) return mock;
-  return import("@/lib/data/supabase");
+  if (!hasDatabase()) return mock;
+  return import("@/lib/data/postgres");
 }
 
 export async function listAgents(query: AgentListQuery = {}) {
@@ -47,9 +47,9 @@ export async function hasLike(slug: string, actor: string) {
   return repo.hasLike(slug, actor);
 }
 
-export async function reportAgent(slug: string, reason: string) {
+export async function reportAgent(slug: string, reason: string, reporterId?: string | null) {
   const repo = await repository();
-  return repo.reportAgent(slug, reason);
+  return repo.reportAgent(slug, reason, reporterId);
 }
 
 export async function leaderboard(board: Board, period: Period) {

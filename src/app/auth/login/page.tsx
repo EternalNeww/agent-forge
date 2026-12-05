@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { authConfigured } from "@/auth";
 import { LoginPanel } from "@/components/auth/login-panel";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { safeNextPath } from "@/lib/auth/redirect";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const nextPath = safeNextPath(params.next);
-  const configured = isSupabaseConfigured();
+  const configured = authConfigured();
 
   if (configured) {
     const user = await getCurrentUser();
@@ -27,11 +27,7 @@ export default async function LoginPage({
 
   return (
     <main className="px-4 py-16">
-      <LoginPanel
-        configured={configured}
-        nextPath={nextPath}
-        callbackError={params.error === "callback"}
-      />
+      <LoginPanel configured={configured} nextPath={nextPath} callbackError={Boolean(params.error)} />
     </main>
   );
 }

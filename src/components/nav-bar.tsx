@@ -58,9 +58,16 @@ export function NavBar({
           </Button>
           {configured ? (
             user ? (
-              <Link href={`/u/${user.username}`} className="hidden size-8 items-center justify-center rounded-full border border-[var(--border-primary)] font-mono text-[10px] md:flex" title={user.username}>
-                {initials(user.username)}
-              </Link>
+              <div className="hidden items-center gap-2 md:flex">
+                <Link href={`/u/${user.username}`} className="flex size-8 items-center justify-center rounded-full border border-[var(--border-primary)] font-mono text-[10px]" title={user.username}>
+                  {initials(user.username)}
+                </Link>
+                <form action="/auth/signout" method="post">
+                  <button type="submit" className="text-chrome text-[var(--ink-secondary)] hover:text-ink">
+                    Sortir
+                  </button>
+                </form>
+              </div>
             ) : (
               <Button asChild variant="ghost" className="hidden md:inline-flex">
                 <Link href="/auth/login">Connexion</Link>
@@ -96,6 +103,23 @@ export function NavBar({
             <Link href="/agents#recherche" onClick={() => setOpen(false)} className="font-mono text-hint text-[var(--ink-tertiary)]">
               Recherche /
             </Link>
+            {configured && user ? (
+              <>
+                <Link href={`/u/${user.username}`} onClick={() => setOpen(false)} className="text-chrome">
+                  {user.username}
+                </Link>
+                <form action="/auth/signout" method="post">
+                  <button type="submit" className="text-left text-chrome text-[var(--ink-secondary)]">
+                    Sortir
+                  </button>
+                </form>
+              </>
+            ) : null}
+            {configured && !user ? (
+              <Link href="/auth/login" onClick={() => setOpen(false)} className="text-chrome">
+                Connexion
+              </Link>
+            ) : null}
             {!configured ? <p className="text-hint text-[var(--ink-tertiary)]">Connexion bientôt disponible</p> : null}
           </div>
         </div>

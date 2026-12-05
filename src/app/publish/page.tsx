@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { site } from "@/config/site";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { getAgentBySlug } from "@/lib/data";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { hasDatabase } from "@/lib/db/client";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export default async function PublishPage({
   searchParams: Promise<{ fork?: string }>;
 }) {
   const { fork } = await searchParams;
-  const configured = isSupabaseConfigured();
+  const configured = hasDatabase();
   const user = configured ? await getCurrentUser() : null;
 
   if (configured && !user) {
