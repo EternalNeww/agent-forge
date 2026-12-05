@@ -6,7 +6,8 @@
 set -e
 
 APP_DIR="/home/admin13/agent-forge"
-PORT=3000
+PORT="${PORT:-3020}"
+export PORT
 
 echo "=== Préparation du dossier ==="
 mkdir -p "$APP_DIR"
@@ -30,6 +31,12 @@ fi
 echo "=== Installation des dépendances ==="
 npm install
 
+if [ ! -f .env ]; then
+  echo "=== Pas de .env ==="
+  echo "L'app démarre avec le catalogue mock."
+  echo "Pour activer Supabase : cp .env.example .env, remplir les clés, puis relancer ce script."
+fi
+
 echo "=== Build ==="
 npm run build
 
@@ -38,14 +45,14 @@ if ! command -v pm2 &> /dev/null; then
   sudo npm install -g pm2
 fi
 
-echo "=== Démarrage avec PM2 ==="
+echo "=== Démarrage avec PM2 (port $PORT) ==="
 pm2 delete agent-forge 2>/dev/null || true
-pm2 start npm --name "agent-forge" -- start
+pm2 start ecosystem.config.cjs
 pm2 save
 
 echo ""
 echo "=== Terminé ==="
-echo "L'app tourne sur le port $PORT"
+echo "L'app écoute sur le port $PORT (next start lit la variable PORT)."
 echo "Pour voir les logs : pm2 logs agent-forge"
 echo "Pour Nginx (en root) :"
 echo "  sudo nano /etc/nginx/sites-available/agent-forge"
