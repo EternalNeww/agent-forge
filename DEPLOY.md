@@ -23,7 +23,7 @@ NEXT_PUBLIC_SITE_URL=https://VOTRE_DOMAINE
 PORT=3020
 ```
 
-5. Appliquer le schéma et les agents de démo (idempotent). Les scripts lisent `DATABASE_URL` dans l'environnement, puis dans `.env.production.local` :
+5. Appliquer le schéma (y compris la migration des builds) et les 12 fiches de démo. Les scripts lisent `DATABASE_URL` dans l'environnement, puis dans `.env.production.local`. Relancer le seed met à jour les fiches sans doubler les compteurs :
 
 ```bash
 npm install

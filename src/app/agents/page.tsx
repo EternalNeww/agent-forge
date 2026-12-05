@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { AgentCard } from "@/components/agents/agent-card";
 import { NodeLine } from "@/components/motif";
-import { Bot } from "@/components/bot";
 import { AgentFilterSidebar, AgentSearch } from "@/components/agents/agent-filters";
 import { FocusSearch } from "@/components/search-hotkey";
 import { listAgents, listTags } from "@/lib/data";
@@ -56,7 +55,6 @@ export default async function AgentsPage({
           </p>
           {agents.length === 0 ? (
             <div className="mt-4 rounded-panel border border-dashed border-[var(--border-primary)] bg-pane px-6 py-16">
-              <Bot shape="cloud" rotate={8} className="mb-4 size-16" />
               <p className="text-title-sm">Aucun agent ne correspond à votre recherche.</p>
               <p className="mt-1 text-body text-[var(--ink-secondary)]">
                 Essayez un autre mot, ou retirez le filtre de tag.

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Bot } from "@/components/bot";
+import { NodeLine } from "@/components/motif";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
     <main className="mx-auto max-w-lg px-4 py-24 text-center">
-      <Bot shape="drop" rotate={10} className="mx-auto mb-4 size-20" />
+      <NodeLine className="mx-auto mb-6 h-6 w-24" />
       <h1 className="text-title-md">Page introuvable</h1>
       <p className="mt-2 text-body text-[var(--ink-secondary)]">
         Cette adresse ne correspond à aucune page du catalogue.

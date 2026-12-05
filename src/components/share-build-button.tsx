@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { exportPrompt } from "@/lib/agent-file";
 
 export function ShareBuildButton({
-  label = "Copier la config",
+  label = "Copier le prompt d'export",
   variant = "default",
 }: {
   label?: string;

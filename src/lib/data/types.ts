@@ -45,6 +45,7 @@ export type Agent = AgentSeed & {
   license: string | null;
   verified: boolean;
   suspicious: boolean;
+  build: import("@/lib/build-spec").BuildFile;
 };
 
 export type Period = "7" | "30" | "all";
@@ -91,6 +92,7 @@ export type AgentDraft = {
   license: string | null;
   verified: boolean;
   suspicious: boolean;
+  build: import("@/lib/build-spec").BuildFile;
 };
 
 export type TagCount = {

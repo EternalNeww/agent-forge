@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AgentCard } from "@/components/agents/agent-card";
 import { CountUp } from "@/components/home/count-up";
-import { HeroBots } from "@/components/home/hero-bots";
+import { HeroGraph } from "@/components/home/hero-graph";
 import { DiagramPanel, NodeLine } from "@/components/motif";
 import { ShareBuildButton } from "@/components/share-build-button";
 import { Button } from "@/components/ui/button";
@@ -12,17 +12,17 @@ const steps = [
   {
     n: "01",
     title: "Découvrir",
-    text: "Chaque fiche dit ce que l'agent fait, les modèles qu'il appelle, et les outils — MCP, API ou custom — auxquels il est branché.",
+    text: "Chaque fiche décrit le système entier : agents, prompts, outils, connexions, horaire et un exemple.",
   },
   {
     n: "02",
     title: "Copier ou forker",
-    text: "La config part dans le presse-papiers. Un fork préremplit la publication et garde la référence du build d'origine.",
+    text: "Le prompt d'export fait écrire le fichier par l'agent lui-même. Un fork garde le lien vers l'origine.",
   },
   {
     n: "03",
     title: "Publier",
-    text: "Décrivez le build à la main, ou déposez un JSON / YAML. La fiche rejoint le catalogue. Rien n'est exécuté ici.",
+    text: "Collez l'AGENT.md. S'il manque une section obligatoire, la publication est refusée. Rien n'est exécuté ici.",
   },
 ];
 
@@ -37,16 +37,7 @@ export function Landing({
   count: number;
   stars: number;
 }) {
-  const snippet = {
-    name: example.name,
-    slug: example.slug,
-    short_description: example.shortDescription,
-    use_case: example.useCase,
-    models: example.models,
-    tools: example.tools.slice(0, 3),
-    tags: example.tags,
-    version: example.version,
-  };
+  const snippet = example.content.split("\n").slice(0, 28).join("\n");
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
@@ -60,12 +51,11 @@ export function Landing({
             Une forge pour les builds d&apos;agents.
           </h1>
           <p className="mt-6 max-w-xl text-body text-[var(--ink-secondary)]">
-            Un catalogue pour découvrir, publier et forker des configurations d&apos;agents :
-            le rôle, les modèles, et les connexions. Les agents ne tournent pas sur cette
-            plateforme — on partage la fiche.
+            On publie le build tel qu&apos;il tourne : prompts, outils, qui parle à qui, et comment l&apos;installer.
+            Les agents ne s&apos;exécutent pas ici.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <ShareBuildButton label="Copier la config" />
+            <ShareBuildButton label="Copier le prompt d'export" />
             <Button asChild variant="outline" size="lg" className="h-11 px-4">
               <Link href="/agents">Explorer les agents</Link>
             </Button>
@@ -87,7 +77,7 @@ export function Landing({
         </div>
 
         <DiagramPanel className="min-h-[420px] lg:col-span-5 lg:min-h-[480px]">
-          <HeroBots />
+          <HeroGraph />
         </DiagramPanel>
       </section>
 
@@ -124,7 +114,7 @@ export function Landing({
             La fiche tient dans un fichier.
           </h2>
           <p className="mt-4 text-body text-[var(--ink-secondary)]">
-            Nom, slug, cas d&apos;usage, modèles, outils et tags. Voici la config réelle de{" "}
+            Voici le début du fichier réel de{" "}
             <Link href={`/agents/${example.slug}`} className="underline decoration-[var(--border-primary)] underline-offset-4 hover:decoration-ink">
               {example.name}
             </Link>
@@ -132,7 +122,7 @@ export function Landing({
           </p>
         </div>
         <pre className="min-w-0 max-w-full overflow-x-auto rounded-panel border border-border bg-pane p-5 font-mono text-[13px] leading-6 text-ink lg:col-span-8 lg:col-start-5">
-          <code>{JSON.stringify(snippet, null, 2)}</code>
+          <code>{snippet}</code>
         </pre>
       </section>
 

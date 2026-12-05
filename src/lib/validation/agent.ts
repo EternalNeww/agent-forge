@@ -90,6 +90,27 @@ export function draftFromForm(values: AgentFormValues): AgentDraft {
     license: null,
     verified: false,
     suspicious: false,
+    build: {
+      format: "agent-forge/v1",
+      slug: values.slug,
+      name: values.name,
+      summary: values.shortDescription,
+      category: "general",
+      notes: null,
+      license: null,
+      version: values.version,
+      tags: values.tags,
+      agents: [],
+      connections: [],
+      schedule: { cron: null, frequency: null, events: [], manual: true },
+      workflow: [],
+      setup: { prerequisites: [], steps: [], env: [], accounts: [], cost: null, test: null, limits: null },
+      exampleRun: { input: "", output: "" },
+      links: [],
+      integrationsNone: false,
+      score: 0,
+      checklist: [],
+    },
   };
 }
 

@@ -8,6 +8,13 @@
       "when": 1796495802097,
       "tag": "0000_thick_gargoyle",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796496607210,
+      "tag": "0001_colorful_nuke",
+      "breakpoints": true
     }
   ]
 }

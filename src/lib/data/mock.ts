@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
-import { renderAgentFile } from "@/lib/agent-file";
-import { seedAgents } from "@/lib/data/mock-seed";
+import { flattenModels, flattenTools, parseBuild, renderBuild } from "@/lib/build-spec";
+import { demoBuilds } from "@/lib/data/demo-builds";
 import type {
   Agent,
   AgentDraft,
@@ -23,29 +23,44 @@ function copiesFor(stars: number, forks: number) {
   return Math.round(stars * 1.8 + forks * 4);
 }
 
-for (const seed of structuredClone(seedAgents)) {
-  const copies = copiesFor(seed.stars, seed.forks);
-  const likes = seed.stars;
-  const content = renderAgentFile({
-    name: seed.name,
-    slug: seed.slug,
-    description: seed.shortDescription,
-    tags: seed.tags,
-    tools: seed.tools,
-    models: seed.models,
-    version: seed.version,
-    license: "MIT",
-    body: seed.longDescription,
-  });
+for (const demo of demoBuilds) {
+  const copies = copiesFor(demo.stars, demo.forks);
+  const content = renderBuild(demo.source);
+  const parsed = parseBuild(content);
+  if (!parsed.file || parsed.errors.length) {
+    throw new Error(`${demo.source.slug}: ${parsed.errors.map((issue) => issue.message).join(" | ")}`);
+  }
+  const file = parsed.file;
   store.push({
-    ...seed,
+    id: demo.id,
+    slug: file.slug,
+    name: file.name,
+    shortDescription: file.summary,
+    longDescription: file.agents.map((agent) => agent.instructions).join("\n\n"),
+    useCase: file.summary,
+    models: flattenModels(file),
+    tools: flattenTools(file),
+    configUrl: null,
+    authorId: demo.author.id,
+    author: demo.author,
+    tags: file.tags,
+    stars: demo.stars,
+    forks: demo.forks,
+    views: demo.views,
+    version: file.version,
+    parentId: demo.parentId,
+    parentSlug: null,
+    parentName: null,
+    createdAt: demo.createdAt,
+    updatedAt: demo.updatedAt,
     copies,
-    likes,
+    likes: demo.stars,
     content,
     contentHash: createHash("sha256").update(content).digest("hex"),
-    license: "MIT",
-    verified: true,
+    license: file.license,
+    verified: file.score === 100,
     suspicious: false,
+    build: file,
   });
   const now = Date.now();
   for (let index = 0; index < copies; index += 1) {
@@ -54,7 +69,7 @@ for (const seed of structuredClone(seedAgents)) {
     let age = 50 * 86400000;
     if (index < week) age = (index / week) * 6 * 86400000;
     else if (index < month) age = 8 * 86400000 + ((index - week) / Math.max(1, month - week)) * 20 * 86400000;
-    copyEvents.push({ slug: seed.slug, at: new Date(now - age).toISOString() });
+    copyEvents.push({ slug: file.slug, at: new Date(now - age).toISOString() });
   }
 }
 

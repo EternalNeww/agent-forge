@@ -1,7 +1,8 @@
 import { and, arrayContains, eq, gte, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { BUILD_FORMAT, parseBuild, type BuildFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
-import { agents, copyEvents, likes, reports, users } from "@/lib/db/schema";
+import { agentLinks, agents, copyEvents, likes, reports, users } from "@/lib/db/schema";
 import type {
   Agent,
   AgentDraft,
@@ -20,10 +21,43 @@ function bodyFromContent(content: string) {
   return (match?.[1] ?? content).trim();
 }
 
+function emptySchedule(): BuildFile["schedule"] {
+  return { cron: null, frequency: null, events: [], manual: true };
+}
+
+function buildFromRow(row: typeof agents.$inferSelect, links: string[]): BuildFile {
+  if ((!row.agentsSpec || row.agentsSpec.length === 0) && row.content.includes(BUILD_FORMAT)) {
+    const parsed = parseBuild(row.content);
+    if (parsed.file) return { ...parsed.file, links: links.length ? links : parsed.file.links };
+  }
+  return {
+    format: BUILD_FORMAT,
+    slug: row.slug,
+    name: row.name,
+    summary: row.description,
+    category: row.category ?? "general",
+    notes: row.notes,
+    license: row.license,
+    version: row.version,
+    tags: row.tags ?? [],
+    agents: row.agentsSpec ?? [],
+    connections: row.connections ?? [],
+    schedule: row.schedule?.events ? row.schedule : emptySchedule(),
+    workflow: row.workflow ?? [],
+    setup: row.setup ?? { prerequisites: [], steps: [], env: [], accounts: [], cost: null, test: null, limits: null },
+    exampleRun: row.exampleRun ?? { input: "", output: "" },
+    links,
+    integrationsNone: false,
+    score: row.completenessScore,
+    checklist: [],
+  };
+}
+
 function rowToAgent(
   row: typeof agents.$inferSelect,
   author: typeof users.$inferSelect,
   parent: { slug: string; name: string } | null,
+  links: string[],
 ): Agent {
   return {
     id: row.id,
@@ -59,7 +93,19 @@ function rowToAgent(
     parentName: parent?.name ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    build: buildFromRow(row, links),
   };
+}
+
+async function linksByAgent() {
+  const rows = await db().select().from(agentLinks);
+  const map = new Map<string, string[]>();
+  for (const row of rows) {
+    const list = map.get(row.fromAgentId) ?? [];
+    list.push(row.toSlug);
+    map.set(row.fromAgentId, list);
+  }
+  return map;
 }
 
 function db() {
@@ -103,8 +149,14 @@ export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
     );
   }
   const rows = await selectJoined().where(filters.length ? and(...filters) : undefined);
+  const links = await linksByAgent();
   const mapped = rows.map((row) =>
-    rowToAgent(row.agent, row.author, row.parentSlug ? { slug: row.parentSlug, name: row.parentName ?? row.parentSlug } : null),
+    rowToAgent(
+      row.agent,
+      row.author,
+      row.parentSlug ? { slug: row.parentSlug, name: row.parentName ?? row.parentSlug } : null,
+      links.get(row.agent.id) ?? [],
+    ),
   );
   mapped.sort((a, b) => {
     if (query.sort === "recent") return b.updatedAt.localeCompare(a.updatedAt);
@@ -117,10 +169,12 @@ export async function getAgentBySlug(slug: string): Promise<Agent | null> {
   const rows = await selectJoined().where(eq(agents.slug, slug)).limit(1);
   const row = rows[0];
   if (!row) return null;
+  const links = await linksByAgent();
   return rowToAgent(
     row.agent,
     row.author,
     row.parentSlug ? { slug: row.parentSlug, name: row.parentName ?? row.parentSlug } : null,
+    links.get(row.agent.id) ?? [],
   );
 }
 
@@ -160,9 +214,25 @@ export async function createAgent(draft: AgentDraft, authorId: string): Promise<
       verified: draft.verified,
       suspicious: draft.suspicious,
       version: draft.version,
+      category: draft.build.category,
+      notes: draft.build.notes,
+      agentsSpec: draft.build.agents,
+      integrations: draft.build.agents.flatMap((agent) => [...agent.mcpServers, ...agent.integrations]),
+      connections: draft.build.connections,
+      schedule: draft.build.schedule,
+      workflow: draft.build.workflow,
+      setup: draft.build.setup,
+      exampleRun: draft.build.exampleRun,
+      completenessScore: draft.build.score,
     })
     .returning();
   if (!created) throw new Error("Insertion impossible");
+  if (draft.build.links.length) {
+    await db()
+      .insert(agentLinks)
+      .values(draft.build.links.map((toSlug) => ({ fromAgentId: created.id, toSlug })))
+      .onConflictDoNothing();
+  }
   if (draft.parentId) {
     await db()
       .update(agents)
@@ -327,8 +397,14 @@ export async function profileByUsername(username: string) {
   const [author] = await db().select().from(users).where(eq(users.username, username)).limit(1);
   if (!author) return null;
   const rows = await selectJoined().where(eq(agents.authorId, author.id));
+  const links = await linksByAgent();
   const list = rows.map((row) =>
-    rowToAgent(row.agent, row.author, row.parentSlug ? { slug: row.parentSlug, name: row.parentName ?? row.parentSlug } : null),
+    rowToAgent(
+      row.agent,
+      row.author,
+      row.parentSlug ? { slug: row.parentSlug, name: row.parentName ?? row.parentSlug } : null,
+      links.get(row.agent.id) ?? [],
+    ),
   );
   return {
     profile: {

@@ -7,7 +7,7 @@ import { AgentDetail } from "@/components/agents/agent-detail";
 import { ShareBuildButton } from "@/components/share-build-button";
 import { Button } from "@/components/ui/button";
 import type { Agent, Profile } from "@/lib/data/types";
-import { reviewAgentFile, type FileReview } from "@/lib/agent-file";
+import { flattenModels, flattenTools, reviewAgentFile, type FileReview } from "@/lib/agent-file";
 import { publishSource } from "@/app/actions/publish";
 
 const emptyAuthor: Profile = {
@@ -18,21 +18,22 @@ const emptyAuthor: Profile = {
 };
 
 function previewAgent(review: FileReview, parent: { id: string; name: string; slug: string } | null): Agent | null {
-  if (!review.file) return null;
+  const file = review.file;
+  if (!file) return null;
   const now = new Date().toISOString();
   return {
     id: "preview",
-    slug: review.file.slug,
-    name: review.file.name,
-    shortDescription: review.file.description,
-    longDescription: review.file.body,
-    useCase: review.file.description,
-    models: review.file.models,
-    tools: review.file.tools,
+    slug: file.slug,
+    name: file.name,
+    shortDescription: file.summary,
+    longDescription: file.agents.map((agent) => agent.instructions).join("\n\n"),
+    useCase: file.summary,
+    models: flattenModels(file),
+    tools: flattenTools(file),
     configUrl: null,
     authorId: emptyAuthor.id,
     author: emptyAuthor,
-    tags: review.file.tags,
+    tags: file.tags,
     stars: 0,
     forks: 0,
     views: 0,
@@ -40,10 +41,11 @@ function previewAgent(review: FileReview, parent: { id: string; name: string; sl
     likes: 0,
     content: "",
     contentHash: review.hash ?? "",
-    license: review.file.license,
-    verified: review.blocked.length === 0 && review.errors.length === 0,
+    license: file.license,
+    verified: review.blocked.length === 0 && review.errors.length === 0 && file.score === 100,
     suspicious: review.warnings.length > 0,
-    version: review.file.version,
+    version: file.version,
+    build: file,
     parentId: parent?.id ?? null,
     parentSlug: parent?.slug ?? null,
     parentName: parent?.name ?? null,
@@ -104,7 +106,7 @@ export function PastePublisher({
   const needsConfirm = (current?.warnings.length ?? 0) > 0 && !confirm;
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,420px)]">
+    <div className="grid items-start gap-8 lg:grid-cols-2">
       <div className="space-y-4">
         {!configured ? (
           <p className="rounded-panel border border-border bg-pane px-4 py-3 text-chrome">
@@ -143,6 +145,19 @@ export function PastePublisher({
           />
           Déposer un .md, .yaml ou .json
         </label>
+        {current ? (
+          <div className="rounded-panel border border-border px-4 py-3">
+            <p className="font-mono text-hint text-ink">{current.score}/100</p>
+            <ul className="mt-2 space-y-1 text-chrome">
+              {current.checklist.map((item) => (
+                <li key={item.id} className={item.ok ? "text-[var(--ink-secondary)]" : "text-destructive"}>
+                  {item.ok ? "Prêt" : "Manque"} · {item.label}
+                  {item.ok ? "" : ` — ${item.hint}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {current?.errors.map((issue) => (
           <p key={`${issue.path}-${issue.message}`} className="text-chrome text-destructive">
             {issue.message}

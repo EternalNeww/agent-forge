@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PastePublisher } from "@/components/publish/paste-publisher";
 import { NodeLine } from "@/components/motif";
-import { Bot } from "@/components/bot";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { site } from "@/config/site";
 import { safeNextPath } from "@/lib/auth/redirect";
@@ -44,13 +43,12 @@ export default async function PublishPage({
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
       <div className="flex items-end justify-between gap-6">
         <NodeLine className="h-7 w-44" />
-        <Bot shape="bean" rotate={-8} className="size-16" />
       </div>
-      <h1 className="mt-4 max-w-[14ch] text-[clamp(40px,5vw,68px)] leading-[0.92] font-semibold tracking-[-0.045em]">
-        Un fichier, une fiche.
+      <h1 className="mt-4 max-w-[16ch] text-[clamp(40px,5vw,68px)] leading-[0.92] font-semibold tracking-[-0.045em]">
+        Un fichier, tout le build.
       </h1>
       <p className="mt-4 max-w-xl text-body text-[var(--ink-secondary)]">
-        Collez un AGENT.md. Le corps Markdown contient les instructions. Le frontmatter décrit les outils.
+        Collez un AGENT.md au format agent-forge/v1. Le score dit ce qui manque. En dessous du minimum, rien n&apos;est publié.
       </p>
       <div className="mt-8">
         <PastePublisher configured={configured} initialText={initialText} parent={parent} />

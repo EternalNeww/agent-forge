@@ -2,7 +2,7 @@
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAgent, getAgentBySlug, listAgents } from "@/lib/data";
-import { reviewAgentFile, type FileReview } from "@/lib/agent-file";
+import { flattenModels, flattenTools, reviewAgentFile, type FileReview } from "@/lib/agent-file";
 import { hasDatabase } from "@/lib/db/client";
 
 export type PublishSourceResult =
@@ -50,11 +50,11 @@ export async function publishSource(input: {
       {
         slug: review.file.slug,
         name: review.file.name,
-        shortDescription: review.file.description,
-        longDescription: review.file.body,
-        useCase: review.file.description,
-        models: review.file.models,
-        tools: review.file.tools,
+        shortDescription: review.file.summary,
+        longDescription: review.file.agents.map((agent) => agent.instructions).join("\n\n"),
+        useCase: review.file.summary,
+        models: flattenModels(review.file),
+        tools: flattenTools(review.file),
         configUrl: null,
         tags: review.file.tags,
         version: review.file.version,
@@ -62,8 +62,9 @@ export async function publishSource(input: {
         content: input.raw.trim(),
         contentHash: review.hash ?? "",
         license: review.file.license,
-        verified: true,
+        verified: review.file.score === 100,
         suspicious: review.warnings.length > 0,
+        build: review.file,
       },
       user.id,
     );

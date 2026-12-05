@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+/** Parked. The silhouettes stay in the repo and are not rendered. */
 export const botShapes = [
   "circle",
   "cloud",

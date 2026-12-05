@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bot, botShapes } from "@/components/bot";
 import { NodeLine } from "@/components/motif";
 import { site } from "@/config/site";
 import { leaderboard } from "@/lib/data";
@@ -75,16 +74,9 @@ export default async function ClassementPage({
           const link = "username" in row ? `/u/${row.username}` : `/agents/${(row as AgentRank).slug}`;
           return (
             <li key={name} className="rounded-panel border border-border bg-pane p-5">
-              <div className="flex items-center gap-3">
-                <Bot
-                  shape={index === 0 ? "square" : botShapes[index + 2]}
-                  color={index === 0 ? "orange" : "grey"}
-                  selected={index === 0}
-                  rotate={index === 0 ? -15 : index === 1 ? 8 : -6}
-                  className="size-16"
-                />
-                <span className="font-mono text-hint text-[var(--ink-tertiary)]">0{index + 1}</span>
-              </div>
+              <p className={`font-mono text-[28px] leading-none ${index === 0 ? "text-[#FF8A00]" : "text-[var(--ink-tertiary)]"}`}>
+                0{index + 1}
+              </p>
               <Link href={link} className="mt-4 block text-title-md">
                 {name}
               </Link>

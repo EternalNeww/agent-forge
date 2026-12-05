@@ -11,6 +11,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { BuildAgent, Connection, ExampleRun, Integration, Schedule, SetupSpec, WorkflowStep } from "@/lib/build-spec";
 import type { AgentTool } from "@/lib/data/types";
 
 export const users = pgTable("users", {
@@ -46,6 +47,16 @@ export const agents = pgTable(
     suspicious: boolean("suspicious").notNull().default(false),
     license: text("license"),
     version: text("version").notNull().default("0.1.0"),
+    category: text("category"),
+    notes: text("notes"),
+    agentsSpec: jsonb("agents_spec").$type<BuildAgent[]>().notNull().default(sql`'[]'::jsonb`),
+    integrations: jsonb("integrations").$type<Integration[]>().notNull().default(sql`'[]'::jsonb`),
+    connections: jsonb("connections").$type<Connection[]>().notNull().default(sql`'[]'::jsonb`),
+    schedule: jsonb("schedule").$type<Schedule>().notNull().default(sql`'{}'::jsonb`),
+    workflow: jsonb("workflow").$type<WorkflowStep[]>().notNull().default(sql`'[]'::jsonb`),
+    setup: jsonb("setup").$type<SetupSpec>().notNull().default(sql`'{}'::jsonb`),
+    exampleRun: jsonb("example_run").$type<ExampleRun>().notNull().default(sql`'{}'::jsonb`),
+    completenessScore: integer("completeness_score").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -59,6 +70,17 @@ export const agents = pgTable(
     index("agents_likes_idx").on(table.likesCount),
     index("agents_copies_idx").on(table.copiesCount),
   ],
+);
+
+export const agentLinks = pgTable(
+  "agent_links",
+  {
+    fromAgentId: uuid("from_agent_id")
+      .notNull()
+      .references(() => agents.id, { onDelete: "cascade" }),
+    toSlug: text("to_slug").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.fromAgentId, table.toSlug] })],
 );
 
 export const likes = pgTable(

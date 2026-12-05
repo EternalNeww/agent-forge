@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Bot } from "@/components/bot";
+import { NodeLine } from "@/components/motif";
 import { Button } from "@/components/ui/button";
 
 export default function AgentNotFound() {
   return (
     <main className="mx-auto max-w-lg px-4 py-24 text-center">
-      <Bot shape="pebble" rotate={-8} className="mx-auto mb-4 size-20" />
+      <NodeLine className="mx-auto mb-6 h-6 w-24" />
       <h1 className="text-title-md">Cet agent n&apos;existe pas</h1>
       <p className="mt-2 text-body text-[var(--ink-secondary)]">
         Le lien est peut-être ancien, ou le slug a changé.

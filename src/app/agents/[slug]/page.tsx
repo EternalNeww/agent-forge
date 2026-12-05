@@ -38,7 +38,7 @@ export default async function AgentPage({
       <Link href="/agents" className="text-chrome text-[var(--ink-secondary)] transition-colors duration-fast hover:text-ink">
         ← Retour aux agents
       </Link>
-      <div className="mt-6 max-w-3xl">
+      <div className="mt-6">
         <AgentDetail
           agent={agent}
           actions={
