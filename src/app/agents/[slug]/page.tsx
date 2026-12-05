@@ -15,12 +15,12 @@ export default async function AgentPage({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black">
-      <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+    <div className="min-h-screen bg-black text-[#e7e9ea]">
+      <header className="border-b border-[#2f3336]">
         <div className="max-w-3xl mx-auto px-6 py-4">
           <Link
             href="/"
-            className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            className="text-sm text-[#71767b] hover:text-[#e7e9ea] transition"
           >
             ← Retour aux agents
           </Link>
@@ -30,38 +30,38 @@ export default async function AgentPage({
       <main className="max-w-3xl mx-auto px-6 py-10">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{agent.name}</h1>
-            <p className="text-zinc-500 mt-2">par {agent.author}</p>
+            <h1 className="text-3xl font-semibold tracking-tight">{agent.name}</h1>
+            <p className="text-[#71767b] mt-2 text-sm">par {agent.author}</p>
           </div>
-          <div className="text-sm text-zinc-500 text-right">
+          <div className="text-sm text-[#71767b] text-right space-y-1">
             <div>★ {agent.stars}</div>
             <div>⑂ {agent.forks}</div>
           </div>
         </div>
 
-        <p className="text-lg text-zinc-700 dark:text-zinc-300 mb-8">
+        <p className="text-lg text-[#e7e9ea] mb-8 leading-relaxed">
           {agent.shortDescription}
         </p>
 
         <section className="mb-8">
-          <h2 className="font-semibold text-lg mb-2">Use case</h2>
-          <p className="text-zinc-600 dark:text-zinc-400">{agent.useCase}</p>
+          <h2 className="font-medium text-base mb-2 text-[#e7e9ea]">Use case</h2>
+          <p className="text-[#71767b] leading-relaxed">{agent.useCase}</p>
         </section>
 
         <section className="mb-8">
-          <h2 className="font-semibold text-lg mb-2">Description</h2>
-          <p className="text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap">
+          <h2 className="font-medium text-base mb-2">Description</h2>
+          <p className="text-[#71767b] leading-relaxed whitespace-pre-wrap">
             {agent.longDescription}
           </p>
         </section>
 
         <section className="mb-8">
-          <h2 className="font-semibold text-lg mb-3">Modèles</h2>
+          <h2 className="font-medium text-base mb-3">Modèles</h2>
           <div className="flex flex-wrap gap-2">
             {agent.models.map((model) => (
               <span
                 key={model}
-                className="px-3 py-1 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-sm rounded-full"
+                className="px-3 py-1 bg-[#1e2126] border border-[#2f3336] text-[#e7e9ea] text-sm rounded-full"
               >
                 {model}
               </span>
@@ -70,32 +70,32 @@ export default async function AgentPage({
         </section>
 
         <section className="mb-8">
-          <h2 className="font-semibold text-lg mb-3">Outils & connexions</h2>
+          <h2 className="font-medium text-base mb-3">Outils & connexions</h2>
           <div className="space-y-2">
             {agent.tools.map((tool) => (
               <div
                 key={tool.name}
-                className="p-3 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg"
+                className="p-4 bg-[#16181c] border border-[#2f3336] rounded-xl"
               >
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{tool.name}</span>
-                  <span className="text-xs px-2 py-0.5 bg-zinc-100 dark:bg-zinc-800 rounded text-zinc-500">
+                  <span className="text-xs px-2 py-0.5 bg-[#1e2126] border border-[#2f3336] rounded-full text-[#71767b]">
                     {tool.type}
                   </span>
                 </div>
-                <p className="text-sm text-zinc-500 mt-1">{tool.description}</p>
+                <p className="text-sm text-[#71767b] mt-1.5">{tool.description}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section className="mb-8">
-          <h2 className="font-semibold text-lg mb-2">Tags</h2>
+          <h2 className="font-medium text-base mb-2">Tags</h2>
           <div className="flex flex-wrap gap-2">
             {agent.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-sm rounded-full"
+                className="px-3 py-1 bg-[#16181c] border border-[#2f3336] text-sm rounded-full text-[#71767b]"
               >
                 {tag}
               </span>
@@ -107,7 +107,7 @@ export default async function AgentPage({
           href={agent.configUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center px-5 py-2.5 bg-black text-white text-sm rounded-lg dark:bg-white dark:text-black hover:opacity-90"
+          className="inline-flex items-center px-5 py-2.5 bg-white text-black text-sm font-medium rounded-full hover:bg-zinc-200 transition"
         >
           Voir la configuration →
         </a>
