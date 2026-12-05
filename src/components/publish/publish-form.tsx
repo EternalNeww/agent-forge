@@ -255,7 +255,7 @@ export function PublishForm({
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
         {configured ? null : (
-          <div className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm">
+          <div className="rounded-2xl border border-[#1d9bf0]/40 bg-surface px-4 py-3 text-sm">
             La publication nécessite un projet Supabase configuré. Le formulaire reste utilisable :
             vous pouvez préparer la fiche et prévisualiser le résultat. Rien n&apos;est enregistré.
           </div>
@@ -393,7 +393,7 @@ export function PublishForm({
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">Outils et connexions</legend>
           {tools.fields.map((field, index) => (
-            <div key={field.id} className="space-y-2 rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+            <div key={field.id} className="space-y-2 rounded-2xl border border-border bg-surface p-3">
               <div className="grid gap-2 sm:grid-cols-[1fr_8rem_auto]">
                 <div className="space-y-1">
                   <Label htmlFor={`tool-name-${index}`}>Nom</Label>
@@ -470,7 +470,7 @@ export function PublishForm({
         <p className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Aperçu
         </p>
-        <div className="rounded-2xl bg-card/60 p-4 ring-1 ring-foreground/10 sm:p-6">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
           <AgentDetail agent={previewAgent} />
         </div>
       </div>

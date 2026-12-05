@@ -31,12 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col bg-background text-foreground">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,oklch(0.72_0.14_55/0.16),transparent_52%)] dark:bg-[radial-gradient(ellipse_at_top,oklch(0.72_0.16_55/0.18),transparent_55%)]"
-        />
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />

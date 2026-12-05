@@ -62,7 +62,7 @@ export function AgentDetail({
         {agent.parentSlug ? (
           <p className="text-sm text-muted-foreground">
             Fork de{" "}
-            <Link href={`/agents/${agent.parentSlug}`} className="text-primary underline-offset-2 hover:underline">
+            <Link href={`/agents/${agent.parentSlug}`} className="text-[#1d9bf0] underline-offset-2 hover:underline">
               {agent.parentName ?? agent.parentSlug}
             </Link>
           </p>
@@ -92,10 +92,10 @@ export function AgentDetail({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Outils et connexions</h2>
+        <h2 className="text-lg font-semibold">Outils & connexions</h2>
         <ul className="space-y-2">
           {agent.tools.map((tool) => (
-            <li key={`${tool.type}-${tool.name}`} className="rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+            <li key={`${tool.type}-${tool.name}`} className="rounded-2xl border border-border bg-surface p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{tool.name}</span>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${toolClass(tool.type)}`}>

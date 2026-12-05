@@ -22,14 +22,14 @@ export function Markdown({ content }: { content: string }) {
           ),
           li: ({ children }) => <li>{children}</li>,
           blockquote: ({ children }) => (
-            <blockquote className="border-l-2 border-primary/70 pl-3 text-muted-foreground italic">
+            <blockquote className="border-l-2 border-[#1d9bf0] pl-3 text-muted-foreground italic">
               {children}
             </blockquote>
           ),
           a: ({ href, children }) => (
             <a
               href={href}
-              className="text-primary underline underline-offset-2"
+              className="text-[#1d9bf0] underline underline-offset-2"
               target="_blank"
               rel="noreferrer"
             >

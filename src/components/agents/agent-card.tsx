@@ -9,8 +9,8 @@ export function AgentCard({ agent }: { agent: Agent }) {
   const extraModels = Math.max(agent.models.length - 2, 0);
 
   return (
-    <Link href={`/agents/${agent.slug}`} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      <Card className="h-full transition-colors hover:ring-primary/50">
+    <Link href={`/agents/${agent.slug}`} className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <Card className="h-full rounded-2xl border border-border bg-surface ring-0 transition-colors hover:border-[#3f4346] hover:bg-surface-elevated">
         <CardHeader>
           <CardTitle className="text-base">{agent.name}</CardTitle>
           <CardDescription className="line-clamp-2">{agent.shortDescription}</CardDescription>
