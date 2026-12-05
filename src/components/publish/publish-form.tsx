@@ -255,13 +255,13 @@ export function PublishForm({
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
         {configured ? null : (
-          <div className="rounded-2xl border border-[#1d9bf0]/40 bg-surface px-4 py-3 text-sm">
+          <div className="rounded-panel border border-[color-mix(in_srgb,var(--accent-blue)_40%,transparent)] bg-pane px-4 py-3 text-chrome">
             La publication nécessite un projet Supabase configuré. Le formulaire reste utilisable :
             vous pouvez préparer la fiche et prévisualiser le résultat. Rien n&apos;est enregistré.
           </div>
         )}
         {parentName ? (
-          <div className="rounded-xl bg-muted px-4 py-3 text-sm">
+          <div className="rounded-panel border border-border bg-pane px-4 py-3 text-chrome">
             Vous partez du build « {parentName} ». La publication créera un fork avec cette référence.
           </div>
         ) : null}
@@ -393,7 +393,7 @@ export function PublishForm({
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">Outils et connexions</legend>
           {tools.fields.map((field, index) => (
-            <div key={field.id} className="space-y-2 rounded-2xl border border-border bg-surface p-3">
+            <div key={field.id} className="space-y-2 rounded-panel border border-border bg-pane p-3">
               <div className="grid gap-2 sm:grid-cols-[1fr_8rem_auto]">
                 <div className="space-y-1">
                   <Label htmlFor={`tool-name-${index}`}>Nom</Label>
@@ -467,10 +467,10 @@ export function PublishForm({
       </form>
 
       <div id="apercu" className="xl:sticky xl:top-20 xl:self-start">
-        <p className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <p className="mb-3 font-mono text-hint tracking-[0.1em] text-[var(--ink-secondary)] uppercase">
           Aperçu
         </p>
-        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6">
+        <div className="rounded-panel border border-border bg-pane p-4 sm:p-6">
           <AgentDetail agent={previewAgent} />
         </div>
       </div>

@@ -26,7 +26,7 @@ export default async function LoginPage({
   }
 
   return (
-    <main>
+    <main className="px-4 py-16">
       <LoginPanel
         configured={configured}
         nextPath={nextPath}

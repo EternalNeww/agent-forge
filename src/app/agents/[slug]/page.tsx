@@ -30,8 +30,8 @@ export default async function AgentPage({
   if (!agent) notFound();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <Link href="/" className="text-chrome text-[var(--ink-secondary)] transition-colors duration-fast hover:text-ink">
         ← Retour aux agents
       </Link>
       <div className="mt-6">

@@ -48,10 +48,13 @@ export default async function PublishPage({
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-8 max-w-2xl space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Publier un agent</h1>
-        <p className="text-muted-foreground">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-8 max-w-2xl">
+        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-secondary)] uppercase">Publication</p>
+        <h1 className="mt-3 text-[clamp(32px,4vw,48px)] leading-[1.05] font-medium tracking-[-0.02em]">
+          Publier un agent
+        </h1>
+        <p className="mt-3 text-body text-[var(--ink-secondary)]">
           Décrivez le build, les modèles et les connexions. Vous pouvez aussi importer un fichier
           de config pour préremplir le formulaire.
         </p>

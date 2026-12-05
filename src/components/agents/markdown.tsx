@@ -10,10 +10,10 @@ export function Markdown({ content }: { content: string }) {
         remarkPlugins={[remarkGfm]}
         components={{
           h2: ({ children }) => (
-            <h2 className="mt-6 text-lg font-semibold tracking-tight">{children}</h2>
+            <h2 className="mt-8 mb-2 text-[1.35em] leading-[1.3] font-semibold">{children}</h2>
           ),
-          h3: ({ children }) => <h3 className="mt-4 font-semibold">{children}</h3>,
-          p: ({ children }) => <p className="text-muted-foreground">{children}</p>,
+          h3: ({ children }) => <h3 className="mt-4 text-[1.1em] leading-[1.3] font-semibold">{children}</h3>,
+          p: ({ children }) => <p className="text-body text-[var(--ink-secondary)]">{children}</p>,
           ul: ({ children }) => (
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{children}</ul>
           ),
@@ -22,14 +22,14 @@ export function Markdown({ content }: { content: string }) {
           ),
           li: ({ children }) => <li>{children}</li>,
           blockquote: ({ children }) => (
-            <blockquote className="border-l-2 border-[#1d9bf0] pl-3 text-muted-foreground italic">
+            <blockquote className="border-l-2 border-accent-blue pl-3 text-[var(--ink-secondary)] italic">
               {children}
             </blockquote>
           ),
           a: ({ href, children }) => (
             <a
               href={href}
-              className="text-[#1d9bf0] underline underline-offset-2"
+              className="text-accent-blue underline underline-offset-2"
               target="_blank"
               rel="noreferrer"
             >

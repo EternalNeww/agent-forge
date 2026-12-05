@@ -15,7 +15,7 @@ function isDark() {
 }
 
 export function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribe, isDark, () => true);
+  const dark = useSyncExternalStore(subscribe, isDark, () => false);
 
   function toggle() {
     document.documentElement.classList.toggle("dark");

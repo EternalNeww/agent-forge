@@ -25,9 +25,9 @@ export function LoginPanel({
 
   if (!configured) {
     return (
-      <div className="mx-auto max-w-md space-y-3 px-4 py-20 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Connexion bientôt disponible</h1>
-        <p className="text-sm text-muted-foreground">
+      <div className="mx-auto max-w-[440px] rounded-panel border border-border bg-pane px-6 py-10 text-center shadow-raised">
+        <h1 className="text-title-md">Connexion bientôt disponible</h1>
+        <p className="mt-2 text-body text-[var(--ink-secondary)]">
           L&apos;authentification GitHub et le lien magique par e-mail s&apos;activent dès qu&apos;un
           projet Supabase est configuré. Le catalogue reste consultable en attendant.
         </p>
@@ -78,10 +78,10 @@ export function LoginPanel({
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 py-16">
+    <div className="mx-auto my-10 max-w-[440px] space-y-6 rounded-panel border border-border bg-pane px-6 py-8 shadow-raised">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Connexion</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-title-md">Connexion</h1>
+        <p className="text-body text-[var(--ink-secondary)]">
           GitHub ou un lien magique par e-mail. La publication d&apos;un agent demande un compte.
         </p>
       </div>
