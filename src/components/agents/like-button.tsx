@@ -43,7 +43,7 @@ export function LikeButton({
         type="button"
         onClick={() => void onLike()}
         aria-pressed={liked}
-        className={`inline-flex items-center gap-1.5 font-mono text-hint ${liked ? "text-accent-raspberry" : "text-[var(--ink-secondary)]"}`}
+        className={`inline-flex items-center gap-1.5 font-mono text-hint ${liked ? "text-ink" : "text-[var(--ink-secondary)]"}`}
       >
         <Heart className="size-3.5" strokeWidth={1.5} fill={liked ? "currentColor" : "none"} />
         {compact ? formatCount(count) : `${formatCount(count)} j'aime`}

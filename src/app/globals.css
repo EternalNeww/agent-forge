@@ -378,6 +378,16 @@
     transform: scaleX(1.7);
   }
 
+  .bot-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-blink 5.2s var(--ease-standard) infinite;
+  }
+
+  .bot-wiggle:hover {
+    animation: bot-wiggle 420ms var(--ease-spring);
+  }
+
   .copy-burst {
     position: absolute;
     inset: -8px;
@@ -396,6 +406,32 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes bot-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes bot-wiggle {
+  0% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-7deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(0deg);
   }
 }
 

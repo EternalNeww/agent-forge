@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PastePublisher } from "@/components/publish/paste-publisher";
-import { NodeLine, OrbRow } from "@/components/motif";
+import { NodeLine } from "@/components/motif";
+import { Bot } from "@/components/bot";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { site } from "@/config/site";
 import { safeNextPath } from "@/lib/auth/redirect";
@@ -41,8 +42,10 @@ export default async function PublishPage({
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
-      <OrbRow />
-      <NodeLine className="mt-4 h-7 w-44" />
+      <div className="flex items-end justify-between gap-6">
+        <NodeLine className="h-7 w-44" />
+        <Bot shape="bean" rotate={-8} className="size-16" />
+      </div>
       <h1 className="mt-4 max-w-[14ch] text-[clamp(40px,5vw,68px)] leading-[0.92] font-semibold tracking-[-0.045em]">
         Un fichier, une fiche.
       </h1>

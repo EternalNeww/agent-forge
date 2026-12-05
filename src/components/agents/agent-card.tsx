@@ -2,16 +2,14 @@ import Link from "next/link";
 import { GitFork } from "lucide-react";
 import { CopyFileButton } from "@/components/agents/copy-file-button";
 import { LikeButton } from "@/components/agents/like-button";
+import { Bot, shapeFor, tiltFor } from "@/components/bot";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Agent } from "@/lib/data/types";
-import { accentVar } from "@/lib/accent";
 import { formatCount, initials } from "@/lib/format";
 
 export function AgentCard({ agent, interactive = true }: { agent: Agent; interactive?: boolean }) {
-  const color = `var(${accentVar(agent.slug)})`;
-
   return (
-    <Card className="agent-tile relative h-full min-h-[292px] rounded-panel bg-pane">
+    <Card className="agent-tile group/card relative h-full min-h-[292px] rounded-panel bg-pane">
       <Link
         href={`/agents/${agent.slug}`}
         aria-label={agent.name}
@@ -19,9 +17,17 @@ export function AgentCard({ agent, interactive = true }: { agent: Agent; interac
       />
       <CardContent className="pointer-events-none relative z-10 flex h-full flex-col gap-4">
         <div className="relative h-16">
-          <span className="absolute top-1 left-0 size-12 rounded-full" style={{ background: color }} />
-          <span className="absolute top-4 left-11 size-3 rounded-full opacity-70" style={{ background: color }} />
-          <span className="absolute top-0 left-16 size-2 rounded-full opacity-40" style={{ background: color }} />
+          <Bot
+            shape={shapeFor(agent.slug)}
+            rotate={tiltFor(agent.slug)}
+            className="size-14 opacity-100 transition-opacity duration-fast group-hover/card:opacity-0"
+          />
+          <Bot
+            shape={shapeFor(agent.slug)}
+            color="orange"
+            rotate={tiltFor(agent.slug)}
+            className="absolute top-0 left-0 size-14 opacity-0 transition-opacity duration-fast group-hover/card:opacity-100"
+          />
         </div>
         <div>
           <h3 className="text-[22px] leading-6 font-semibold tracking-[-0.03em]">{agent.name}</h3>

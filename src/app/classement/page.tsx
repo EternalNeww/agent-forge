@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NodeLine, OrbRow } from "@/components/motif";
+import { Bot, botShapes } from "@/components/bot";
+import { NodeLine } from "@/components/motif";
 import { site } from "@/config/site";
 import { leaderboard } from "@/lib/data";
 import type { AgentRank, Board, Period, ProfileRank } from "@/lib/data/types";
@@ -44,8 +45,7 @@ export default async function ClassementPage({
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
-      <OrbRow />
-      <NodeLine className="mt-4 h-7 w-48" />
+      <NodeLine className="h-7 w-48" />
       <h1 className="mt-4 text-[clamp(40px,5vw,72px)] leading-[0.92] font-semibold tracking-[-0.045em]">
         Classement
       </h1>
@@ -76,13 +76,12 @@ export default async function ClassementPage({
           return (
             <li key={name} className="rounded-panel border border-border bg-pane p-5">
               <div className="flex items-center gap-3">
-                <span
-                  className="rounded-full"
-                  style={{
-                    width: 36 - index * 8,
-                    height: 36 - index * 8,
-                    background: index === 0 ? "var(--accent-ember)" : index === 1 ? "var(--accent-blue)" : "var(--accent-violet)",
-                  }}
+                <Bot
+                  shape={index === 0 ? "square" : botShapes[index + 2]}
+                  color={index === 0 ? "orange" : "grey"}
+                  selected={index === 0}
+                  rotate={index === 0 ? -15 : index === 1 ? 8 : -6}
+                  className="size-16"
                 />
                 <span className="font-mono text-hint text-[var(--ink-tertiary)]">0{index + 1}</span>
               </div>

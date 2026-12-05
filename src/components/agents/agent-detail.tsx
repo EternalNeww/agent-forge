@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { GitFork } from "lucide-react";
 import { Markdown } from "@/components/agents/markdown";
+import { Bot, shapeFor, tiltFor } from "@/components/bot";
 import { Badge } from "@/components/ui/badge";
 import type { Agent } from "@/lib/data/types";
-import { accentVar } from "@/lib/accent";
-import { formatCount, formatDate, initials, toolTypeLabel } from "@/lib/format";
+import { formatCount, formatDate, toolTypeLabel } from "@/lib/format";
 
 export function AgentDetail({
   agent,
@@ -25,14 +25,8 @@ export function AgentDetail({
                 v{agent.version}
               </Badge>
             </div>
-            <div className="flex items-center gap-2 text-chrome text-[var(--ink-secondary)]">
-              <span className="relative flex size-9 items-center justify-center rounded-full border border-[var(--border-primary)] font-mono text-hint text-ink">
-                {initials(agent.author.username)}
-                <span
-                  className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full"
-                  style={{ backgroundColor: `var(${accentVar(agent.slug)})` }}
-                />
-              </span>
+            <div className="flex items-center gap-3 text-chrome text-[var(--ink-secondary)]">
+              <Bot shape={shapeFor(agent.slug)} rotate={tiltFor(agent.slug)} className="size-14" />
               <span>par {agent.author.username}</span>
               <span aria-hidden="true">·</span>
               <span>Mis à jour le {formatDate(agent.updatedAt)}</span>
