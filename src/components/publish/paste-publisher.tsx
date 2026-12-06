@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BuildFlow } from "@/components/flow/build-flow";
-import { ShareBuildButton } from "@/components/share-build-button";
+import { CopyInstallButton } from "@/components/agents/copy-install-button";
 import { Button } from "@/components/ui/button";
 import { publishSource } from "@/app/actions/publish";
 import { reviewAgentFile, type FileReview } from "@/lib/agent-file";
 import { flowFromBuild, scheduleLabel } from "@/lib/flow";
+import { publishMessage } from "@/lib/share-doc";
 
 export function PastePublisher({
   configured,
@@ -73,11 +74,9 @@ export function PastePublisher({
         ) : null}
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-ink">1. Copie ce prompt et donne-le à ton agent</h2>
-          <p className="max-w-xl text-sm text-[var(--ink-secondary)]">
-            Colle-le dans Cursor, Claude Code, Grok Bot ou ChatGPT. Il écrit le fichier à ta place.
-          </p>
-          <ShareBuildButton label="Copier le prompt" />
+          <h2 className="text-base font-semibold text-ink">1. Copie ce message pour ton agent</h2>
+          <p className="max-w-xl text-sm text-ink">« {publishMessage()} »</p>
+          <CopyInstallButton text={publishMessage()} label="Copier le message" copiedLabel="Message copié" className="h-11 px-5" />
         </section>
 
         <section className="space-y-3">

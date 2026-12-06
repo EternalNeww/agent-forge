@@ -156,16 +156,27 @@ function since(period: Period) {
   return Date.now() - days * 86400000;
 }
 
-export async function recordCopy(slug: string, actor: string) {
-  const recent = (copyHits.get(actor) ?? []).filter((time) => Date.now() - time < 60_000);
-  if (recent.length >= 12) return { ok: false as const, error: "Trop de copies. Réessayez dans une minute." };
-  recent.push(Date.now());
-  copyHits.set(actor, recent);
+const copyDays = new Set<string>();
+
+export async function recordCopy(slug: string, actor: string, oncePerDay = false) {
   const agent = store.find((item) => item.slug === slug);
   if (!agent) return { ok: false as const, error: "Agent introuvable." };
+  if (oncePerDay) {
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `${actor}:${slug}:${day}`;
+    if (copyDays.has(key)) {
+      return { ok: true as const, copies: agent.copies, content: agent.content, hash: agent.contentHash, counted: false as const };
+    }
+    copyDays.add(key);
+  } else {
+    const recent = (copyHits.get(actor) ?? []).filter((time) => Date.now() - time < 60_000);
+    if (recent.length >= 12) return { ok: false as const, error: "Trop de copies. Réessayez dans une minute." };
+    recent.push(Date.now());
+    copyHits.set(actor, recent);
+  }
   agent.copies += 1;
   copyEvents.push({ slug, at: new Date().toISOString() });
-  return { ok: true as const, copies: agent.copies, content: agent.content, hash: agent.contentHash };
+  return { ok: true as const, copies: agent.copies, content: agent.content, hash: agent.contentHash, counted: true as const };
 }
 
 export async function toggleLike(slug: string, actor: string) {

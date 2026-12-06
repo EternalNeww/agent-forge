@@ -32,9 +32,9 @@ export async function createAgent(draft: AgentDraft, authorId: string) {
   return repo.createAgent(draft, authorId);
 }
 
-export async function recordCopy(slug: string, actor: string) {
+export async function recordCopy(slug: string, actor: string, oncePerDay = false) {
   const repo = await repository();
-  return repo.recordCopy(slug, actor);
+  return repo.recordCopy(slug, actor, oncePerDay);
 }
 
 export async function toggleLike(slug: string, actor: string) {

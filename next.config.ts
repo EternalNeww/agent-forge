@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/i/:slug.json", destination: "/api/install/:slug" }],
+    };
+  },
   turbopack: {
     rules: {
       "*.css": {

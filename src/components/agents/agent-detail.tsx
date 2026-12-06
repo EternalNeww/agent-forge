@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CopyFileButton } from "@/components/agents/copy-file-button";
+import { CopyInstallButton } from "@/components/agents/copy-install-button";
 import { CopySnippet } from "@/components/agents/copy-snippet";
 import { ForkLink } from "@/components/agents/fork-link";
 import { LikeButton } from "@/components/agents/like-button";
@@ -12,8 +13,7 @@ import type { Agent } from "@/lib/data/types";
 import { describeRoutine } from "@/lib/build-spec";
 import { flowFromBuild, scheduleLabel } from "@/lib/flow";
 import { formatCount } from "@/lib/format";
-
-const installPrompt = "Installe et configure cet agent";
+import { installMessage } from "@/lib/share-doc";
 
 function whatItDoes(agent: Agent) {
   const notes = agent.build.notes?.trim();
@@ -26,6 +26,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
   const build = agent.build;
   const tools = build.agents.flatMap((item) => [...item.mcpServers, ...item.integrations]);
   const envNames = [...new Set([...build.setup.env, ...tools.flatMap((tool) => tool.env)])];
+  const message = installMessage(agent.slug);
 
   return (
     <article className="mx-auto max-w-[1100px] space-y-10">
@@ -61,18 +62,19 @@ export function AgentDetail({ agent }: { agent: Agent }) {
       <section className="rounded-panel border border-border bg-pane p-5 sm:p-6">
         <h2 className="text-base font-semibold text-ink">Récupérer cet agent</h2>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <CopyFileButton slug={agent.slug} label="Copier l'agent" className="h-11 px-5" />
+          <CopyInstallButton text={message} label="Copier le lien" copiedLabel="Lien copié" className="h-11 px-5" />
+          <CopyFileButton slug={agent.slug} label="Copier le fichier" variant="outline" className="h-11" />
           <Button asChild variant="outline" className="h-11">
             <a href={`/api/agents/${agent.slug}/file`}>Télécharger</a>
           </Button>
           <ForkLink slug={agent.slug} />
         </div>
         <ol className="mt-5 space-y-2 text-sm text-[var(--ink-secondary)]">
-          <li>1. Copie le fichier.</li>
-          <li>2. Colle-le dans ton agent (Cursor, Claude Code, Grok Bot, ChatGPT…) avec : « {installPrompt} ».</li>
+          <li>1. Copie le lien.</li>
+          <li>2. Colle ce message à ton agent (Grok Bot, Cursor, Claude Code, ChatGPT…).</li>
           <li>3. Ajoute les clés listées ci-dessous.</li>
         </ol>
-        <CopySnippet text={installPrompt} />
+        <p className="mt-4 text-sm text-ink">{message}</p>
       </section>
 
       <section className="space-y-2">

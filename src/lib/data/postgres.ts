@@ -248,9 +248,21 @@ export async function createAgent(draft: AgentDraft, authorId: string): Promise<
   return agent;
 }
 
-export async function recordCopy(slug: string, ipHash: string) {
+export async function recordCopy(slug: string, ipHash: string, oncePerDay = false) {
   const agent = await getAgentBySlug(slug);
   if (!agent) return { ok: false as const, error: "Agent introuvable." };
+  if (oncePerDay) {
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    const [existing] = await db()
+      .select({ id: copyEvents.id })
+      .from(copyEvents)
+      .where(and(eq(copyEvents.agentId, agent.id), eq(copyEvents.ipHash, ipHash), gte(copyEvents.createdAt, start)))
+      .limit(1);
+    if (existing) {
+      return { ok: true as const, copies: agent.copies, content: agent.content, hash: agent.contentHash, counted: false as const };
+    }
+  }
   await db().insert(copyEvents).values({ agentId: agent.id, ipHash });
   const [updated] = await db()
     .update(agents)
@@ -262,6 +274,7 @@ export async function recordCopy(slug: string, ipHash: string) {
     copies: updated?.copies ?? agent.copies + 1,
     content: agent.content,
     hash: agent.contentHash,
+    counted: true as const,
   };
 }
 

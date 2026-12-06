@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import type { Agent, ProfileRank } from "@/lib/data/types";
 import { formatCount } from "@/lib/format";
+import { publishMessage } from "@/lib/share-doc";
 
 const steps = [
   {
@@ -15,12 +16,12 @@ const steps = [
   {
     n: "02",
     title: "Copie",
-    text: "Un clic met le fichier entier dans le presse-papiers. Prompts, MCP, variables : rien n'est résumé.",
+    text: "Chaque fiche a un seul lien. Tu copies le message et tu le colles à ton agent.",
   },
   {
     n: "03",
     title: "Ton agent l'installe",
-    text: "Colle le fichier dans Cursor, Claude Code, Grok Bot ou ChatGPT. Il se configure avec les clés que tu ajoutes.",
+    text: "Il ouvre le lien, pose les prompts, les skills et les routines, puis te demande les clés.",
   },
 ];
 
@@ -178,8 +179,9 @@ export function Landing({
             Publie ton agent.
           </h2>
           <p className="mt-8 max-w-xl text-lg leading-8 text-[var(--ink-secondary)]">
-            Tu donnes un prompt à ton agent. Il écrit un seul fichier, avec son prompt, ses outils et son horaire. Tu le colles. C&apos;est publié.
+            Un message, un lien. Ton agent lit la consigne, écrit le fichier, et tu le colles ici.
           </p>
+          <p className="mt-4 max-w-xl text-sm text-ink">{publishMessage()}</p>
           <Button asChild className="mt-10 h-12 px-6 text-base">
             <Link href="/publish">Publier le mien</Link>
           </Button>
