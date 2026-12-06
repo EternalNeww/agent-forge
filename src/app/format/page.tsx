@@ -13,14 +13,18 @@ export default function FormatPage() {
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-10 lg:px-12">
       <div className="lg:col-span-5">
-        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">format agent-forge/v1</p>
+        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">format agent-forge/v1.1</p>
         <h1 className="mt-3 text-[clamp(40px,5vw,64px)] leading-[0.95] font-semibold tracking-[-0.045em] text-ink">AGENT.md</h1>
         <div className="mt-6 space-y-4 text-body text-[var(--ink-secondary)]">
           <p>
             Un build, un fichier. Le YAML décrit les agents, les outils, les connexions, l&apos;horaire et l&apos;installation.
             Le Markdown porte le prompt de chaque agent, sous un titre <span className="font-mono text-ink">## id</span>.
           </p>
-          <p>Un seul agent ou plusieurs. Les autres builds publiés se lient par leur slug, et deviennent des arêtes du graphe.</p>
+          <p>
+            Deux listes sont optionnelles. <span className="font-mono text-ink">skills</span> : name, description (quand l&apos;utiliser), content (le SKILL.md entier), helper_files, used_by.
+            <span className="font-mono text-ink"> routines</span> : name, trigger (schedule, event, webhook ou manual, avec cron et timezone), prompt entier, delivers_to, agent, timing.
+            Un fichier sans aucune des deux reste valide. <span className="font-mono text-ink">agent-forge/v1</span> est encore accepté.
+          </p>
           <p>Les secrets sont refusés. On écrit le nom de la variable, jamais sa valeur.</p>
           <p>
             <Link href="/format/schema.json" className="text-ink underline decoration-[var(--border-primary)] underline-offset-4">

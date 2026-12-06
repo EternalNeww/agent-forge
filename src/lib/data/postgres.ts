@@ -26,7 +26,7 @@ function emptySchedule(): BuildFile["schedule"] {
 }
 
 function buildFromRow(row: typeof agents.$inferSelect, links: string[]): BuildFile {
-  if ((!row.agentsSpec || row.agentsSpec.length === 0) && row.content.includes(BUILD_FORMAT)) {
+  if ((!row.agentsSpec || row.agentsSpec.length === 0) && row.content.includes("agent-forge/v1")) {
     const parsed = parseBuild(row.content);
     if (parsed.file) return { ...parsed.file, links: links.length ? links : parsed.file.links };
   }
@@ -46,6 +46,8 @@ function buildFromRow(row: typeof agents.$inferSelect, links: string[]): BuildFi
     workflow: row.workflow ?? [],
     setup: row.setup ?? { prerequisites: [], steps: [], env: [], accounts: [], cost: null, test: null, limits: null },
     exampleRun: row.exampleRun ?? { input: "", output: "" },
+    skills: row.skills ?? [],
+    routines: row.routines ?? [],
     links,
     integrationsNone: false,
     score: row.completenessScore,
@@ -223,6 +225,8 @@ export async function createAgent(draft: AgentDraft, authorId: string): Promise<
       workflow: draft.build.workflow,
       setup: draft.build.setup,
       exampleRun: draft.build.exampleRun,
+      skills: draft.build.skills,
+      routines: draft.build.routines,
       completenessScore: draft.build.score,
     })
     .returning();

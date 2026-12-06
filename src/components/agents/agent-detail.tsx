@@ -9,6 +9,7 @@ import { ReportButton } from "@/components/agents/report-button";
 import { BuildFlow } from "@/components/flow/build-flow";
 import { Button } from "@/components/ui/button";
 import type { Agent } from "@/lib/data/types";
+import { describeRoutine } from "@/lib/build-spec";
 import { flowFromBuild, scheduleLabel } from "@/lib/flow";
 import { formatCount } from "@/lib/format";
 
@@ -81,7 +82,61 @@ export function AgentDetail({ agent }: { agent: Agent }) {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-ink">Comment ça marche</h2>
-        <BuildFlow steps={flowFromBuild(build)} schedule={scheduleLabel(build.schedule)} />
+        <BuildFlow steps={flowFromBuild(build)} schedule={scheduleLabel(build.schedule, build.routines)} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-ink">Skills</h2>
+        {build.skills.length === 0 ? (
+          <p className="text-sm text-[var(--ink-secondary)]">Aucun skill dans ce fichier.</p>
+        ) : (
+          build.skills.map((skill) => (
+            <details key={skill.name} className="rounded-panel border border-border px-4 py-3">
+              <summary className="cursor-pointer text-sm text-ink">
+                <span className="font-semibold">{skill.name}</span>
+                <span className="mt-1 block text-[var(--ink-secondary)]">{skill.description}</span>
+              </summary>
+              <div className="mt-4 space-y-3">
+                <pre className="overflow-x-auto whitespace-pre-wrap text-sm text-[var(--ink-secondary)]">{skill.content}</pre>
+                {skill.helperFiles.map((file) => (
+                  <div key={file.path}>
+                    <p className="font-mono text-sm text-ink">{file.path}</p>
+                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap text-sm text-[var(--ink-secondary)]">{file.content}</pre>
+                  </div>
+                ))}
+                <CopySnippet text={skill.content} quiet />
+              </div>
+            </details>
+          ))
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-ink">Routines</h2>
+        {build.routines.length === 0 ? (
+          <p className="text-sm text-[var(--ink-secondary)]">Aucune routine dans ce fichier.</p>
+        ) : (
+          build.routines.map((routine) => {
+            const described = describeRoutine(routine);
+            return (
+              <details key={routine.name} className="rounded-panel border border-border px-4 py-3">
+                <summary className="cursor-pointer text-sm text-ink">
+                  <span className="font-semibold">{routine.name}</span>
+                  <span className="mt-1 block text-[var(--ink-secondary)]">
+                    {described.when}
+                    {routine.deliversTo ? ` · vers ${routine.deliversTo}` : ""}
+                    {routine.timing ? ` · ${routine.timing}` : ""}
+                  </span>
+                </summary>
+                <div className="mt-4 space-y-3">
+                  <p className="text-sm text-[var(--ink-secondary)]">Déclencheur · {described.kind}</p>
+                  <pre className="overflow-x-auto whitespace-pre-wrap text-sm text-[var(--ink-secondary)]">{routine.prompt}</pre>
+                  <CopySnippet text={routine.prompt} quiet />
+                </div>
+              </details>
+            );
+          })
+        )}
       </section>
 
       <section className="space-y-3">

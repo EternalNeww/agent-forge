@@ -63,6 +63,8 @@ async function main() {
       workflow: file.workflow,
       setup: file.setup,
       exampleRun: file.exampleRun,
+      skills: file.skills,
+      routines: file.routines,
       completenessScore: file.score,
       verified: file.score === 100,
       updatedAt: new Date(),

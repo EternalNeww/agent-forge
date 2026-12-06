@@ -115,6 +115,32 @@ export const demoBuilds: DemoBuild[] = [
         input: "Quels sont les points d'attention pour publier sur LinkedIn en 2026, sources récentes seulement.",
         output: "Quatre faits, chacun avec une URL datée, puis deux questions encore ouvertes. Aucun post rédigé.",
       },
+      skills: [
+        {
+          name: "note-sourcee",
+          description: "À utiliser dès qu'une question demande des faits vérifiables, avant toute rédaction.",
+          content:
+            "# Note sourcée\n\nCherche des pages datées. Pour chaque fait, écris une phrase puis l'URL. Sépare ensuite les interprétations. Termine par ce que tu n'as pas trouvé. N'invente pas de chiffre.",
+          helperFiles: [
+            {
+              path: "references/format.md",
+              content: "Une ligne = un fait. La ligne suivante = l'URL. Pas de puce sans source.",
+            },
+          ],
+          usedBy: ["researcher"],
+        },
+      ],
+      routines: [
+        {
+          name: "Veille du lundi",
+          trigger: { type: "schedule", cron: "0 9 * * 1", timezone: "Europe/Paris", eventSource: null, filter: null },
+          prompt:
+            "Prépare la note de veille de la semaine. Sujets : ce qui a changé depuis lundi dernier dans les sources déjà citées. Applique le skill note-sourcee. N'envoie rien, rends la note dans le chat.",
+          deliversTo: "chat",
+          agent: "researcher",
+          timing: "exact",
+        },
+      ],
     },
   },
   {
@@ -693,6 +719,17 @@ export const demoBuilds: DemoBuild[] = [
         input: "Boîte de lundi : une question de Léa, deux newsletters.",
         output: "Une ligne : Léa, demande de confirmation, échéance vendredi. Les newsletters sont absentes.",
       },
+      routines: [
+        {
+          name: "Digest du matin",
+          trigger: { type: "schedule", cron: "0 8 * * *", timezone: "Europe/Paris", eventSource: null, filter: "hors newsletters" },
+          prompt:
+            "Lis les sujets des dernières 24 heures. Garde uniquement les messages qui posent une question ou donnent une date. Ignore les newsletters. Une ligne par fil : expéditeur, demande, échéance. Ne réponds à personne.",
+          deliversTo: "chat",
+          agent: "digest",
+          timing: "exact",
+        },
+      ],
     },
   },
 ];

@@ -11,7 +11,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { BuildAgent, Connection, ExampleRun, Integration, Schedule, SetupSpec, WorkflowStep } from "@/lib/build-spec";
+import type { BuildAgent, Connection, ExampleRun, Integration, Routine, Schedule, SetupSpec, Skill, WorkflowStep } from "@/lib/build-spec";
 import type { AgentTool } from "@/lib/data/types";
 
 export const users = pgTable("users", {
@@ -56,6 +56,8 @@ export const agents = pgTable(
     workflow: jsonb("workflow").$type<WorkflowStep[]>().notNull().default(sql`'[]'::jsonb`),
     setup: jsonb("setup").$type<SetupSpec>().notNull().default(sql`'{}'::jsonb`),
     exampleRun: jsonb("example_run").$type<ExampleRun>().notNull().default(sql`'{}'::jsonb`),
+    skills: jsonb("skills").$type<Skill[]>().notNull().default(sql`'[]'::jsonb`),
+    routines: jsonb("routines").$type<Routine[]>().notNull().default(sql`'[]'::jsonb`),
     completenessScore: integer("completeness_score").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

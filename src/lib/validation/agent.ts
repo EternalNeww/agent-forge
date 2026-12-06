@@ -106,6 +106,8 @@ export function draftFromForm(values: AgentFormValues): AgentDraft {
       workflow: [],
       setup: { prerequisites: [], steps: [], env: [], accounts: [], cost: null, test: null, limits: null },
       exampleRun: { input: "", output: "" },
+      skills: [],
+      routines: [],
       links: [],
       integrationsNone: false,
       score: 0,

@@ -1,8 +1,10 @@
 import { CORE_SCHEMA, dump as dumpYaml, load as loadYaml } from "js-yaml";
 import { z } from "zod";
 
-export const BUILD_FORMAT = "agent-forge/v1" as const;
-const MAX_FILE_CHARS = 120_000;
+export const FORMAT_VERSIONS = ["agent-forge/v1", "agent-forge/v1.1"] as const;
+export type FormatVersion = (typeof FORMAT_VERSIONS)[number];
+export const BUILD_FORMAT: FormatVersion = "agent-forge/v1.1";
+const MAX_FILE_CHARS = 250_000;
 
 const connectionTypes = ["delegates_to", "sends_output_to", "reviews", "publishes_via", "triggers"] as const;
 export type ConnectionType = (typeof connectionTypes)[number];
@@ -68,6 +70,36 @@ export type ExampleRun = {
   output: string;
 };
 
+export type SkillFile = {
+  path: string;
+  content: string;
+};
+
+export type Skill = {
+  name: string;
+  description: string;
+  content: string;
+  helperFiles: SkillFile[];
+  usedBy: string[];
+};
+
+export type RoutineTrigger = {
+  type: "schedule" | "event" | "webhook" | "manual";
+  cron: string | null;
+  timezone: string | null;
+  eventSource: string | null;
+  filter: string | null;
+};
+
+export type Routine = {
+  name: string;
+  trigger: RoutineTrigger;
+  prompt: string;
+  deliversTo: string | null;
+  agent: string | null;
+  timing: "exact" | "flexible" | null;
+};
+
 export type ChecklistItem = {
   id: string;
   label: string;
@@ -77,7 +109,7 @@ export type ChecklistItem = {
 };
 
 export type BuildFile = {
-  format: typeof BUILD_FORMAT;
+  format: FormatVersion;
   slug: string;
   name: string;
   summary: string;
@@ -92,6 +124,8 @@ export type BuildFile = {
   workflow: WorkflowStep[];
   setup: SetupSpec;
   exampleRun: ExampleRun;
+  skills: Skill[];
+  routines: Routine[];
   links: string[];
   integrationsNone: boolean;
   score: number;
@@ -333,6 +367,149 @@ export function parseAgentSource(raw: string): { data: Record<string, unknown>; 
   }
 }
 
+const skillSchema = z.object({
+  name: z.string().trim().min(1, "Chaque skill a besoin d'un name."),
+  description: z.string().trim().min(1, "Chaque skill a besoin d'une description (quand l'utiliser)."),
+  content: z.string().trim().min(1, "Chaque skill doit contenir le SKILL.md en entier (content)."),
+  helperFiles: z
+    .array(
+      z.object({
+        path: z.string().trim().min(1, "Un fichier d'aide a besoin d'un path."),
+        content: z.string().min(1, "Un fichier d'aide doit contenir son content."),
+      }),
+    )
+    .default([]),
+  usedBy: z.array(z.string().trim().min(1)).default([]),
+});
+
+const routineSchema = z.object({
+  name: z.string().trim().min(1, "Chaque routine a besoin d'un name."),
+  trigger: z.object({
+    type: z.enum(["schedule", "event", "webhook", "manual"]),
+    cron: z.string().trim().min(1).nullable().default(null),
+    timezone: z.string().trim().min(1).nullable().default(null),
+    eventSource: z.string().trim().min(1).nullable().default(null),
+    filter: z.string().trim().min(1).nullable().default(null),
+  }),
+  prompt: z.string().trim().min(1, "Chaque routine doit contenir son prompt en entier."),
+  deliversTo: z.string().trim().min(1).nullable().default(null),
+  agent: z.string().trim().min(1).nullable().default(null),
+  timing: z.enum(["exact", "flexible"]).nullable().default(null),
+});
+
+function readSkills(value: unknown, agentIds: Set<string>) {
+  if (value == null) return { skills: [] as Skill[], errors: [] as FileIssue[], declared: false };
+  if (!Array.isArray(value)) {
+    return { skills: [] as Skill[], errors: [{ path: "skills", message: "skills doit être une liste, ou être omis." }], declared: true };
+  }
+  const skills: Skill[] = [];
+  const errors: FileIssue[] = [];
+  for (const item of value) {
+    const record = asRecord(item) ?? {};
+    const parsed = skillSchema.safeParse({
+      name: readString(record, "name") ?? "",
+      description: readString(record, "description") ?? "",
+      content: readString(record, "content") ?? "",
+      helperFiles: (Array.isArray(record.helper_files) ? record.helper_files : Array.isArray(record.helperFiles) ? record.helperFiles : []).map((file) => {
+        const row = asRecord(file) ?? {};
+        return { path: readString(row, "path") ?? "", content: typeof row.content === "string" ? row.content : "" };
+      }),
+      usedBy: stringList(record.used_by ?? record.usedBy),
+    });
+    if (!parsed.success) {
+      errors.push({
+        path: "skills",
+        message: parsed.error.issues[0]?.message ?? "Skill incomplet.",
+      });
+      continue;
+    }
+    for (const agentId of parsed.data.usedBy) {
+      if (!agentIds.has(agentId)) {
+        errors.push({
+          path: "skills",
+          message: `Le skill « ${parsed.data.name} » est utilisé par « ${agentId} », qui n'est pas un id d'agent de ce fichier.`,
+        });
+      }
+    }
+    skills.push(parsed.data);
+  }
+  return { skills, errors, declared: true };
+}
+
+function readRoutines(value: unknown, agentIds: Set<string>) {
+  if (value == null) return { routines: [] as Routine[], errors: [] as FileIssue[], declared: false };
+  if (!Array.isArray(value)) {
+    return { routines: [] as Routine[], errors: [{ path: "routines", message: "routines doit être une liste, ou être omis." }], declared: true };
+  }
+  const routines: Routine[] = [];
+  const errors: FileIssue[] = [];
+  for (const item of value) {
+    const record = asRecord(item) ?? {};
+    const trigger = asRecord(record.trigger) ?? {};
+    const type = readString(trigger, "type");
+    const parsed = routineSchema.safeParse({
+      name: readString(record, "name") ?? "",
+      trigger: {
+        type: type === "schedule" || type === "event" || type === "webhook" || type === "manual" ? type : "manual",
+        cron: readString(trigger, "cron") ?? null,
+        timezone: readString(trigger, "timezone") ?? null,
+        eventSource: readString(trigger, "event_source", "eventSource") ?? null,
+        filter: readString(trigger, "filter") ?? null,
+      },
+      prompt: readString(record, "prompt") ?? "",
+      deliversTo: readString(record, "delivers_to", "deliversTo") ?? null,
+      agent: readString(record, "agent") ?? null,
+      timing: readString(record, "timing") === "flexible" ? "flexible" : readString(record, "timing") === "exact" ? "exact" : null,
+    });
+    if (!type) {
+      errors.push({ path: "routines", message: `La routine « ${readString(record, "name") ?? "sans nom"} » doit préciser trigger.type (schedule, event, webhook ou manual).` });
+    }
+    if (!parsed.success) {
+      errors.push({ path: "routines", message: parsed.error.issues[0]?.message ?? "Routine incomplète." });
+      continue;
+    }
+    if (parsed.data.trigger.type === "schedule" && !parsed.data.trigger.cron) {
+      errors.push({ path: "routines", message: `La routine « ${parsed.data.name} » est un horaire : ajoutez trigger.cron.` });
+    }
+    if (parsed.data.agent && !agentIds.has(parsed.data.agent)) {
+      errors.push({
+        path: "routines",
+        message: `La routine « ${parsed.data.name} » pointe vers l'agent « ${parsed.data.agent} », qui n'existe pas dans ce fichier.`,
+      });
+    }
+    routines.push(parsed.data);
+  }
+  return { routines, errors, declared: true };
+}
+
+const weekdays = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+
+export function describeRoutine(routine: Routine) {
+  const trigger = routine.trigger;
+  if (trigger.type === "schedule") {
+    return { when: humanCron(trigger.cron ?? "", trigger.timezone), kind: "Horaire" };
+  }
+  if (trigger.type === "event") {
+    const detail = [trigger.eventSource, trigger.filter].filter(Boolean).join(" · ");
+    return { when: detail ? `Événement · ${detail}` : "Événement", kind: "Événement" };
+  }
+  if (trigger.type === "webhook") return { when: "Webhook", kind: "Webhook" };
+  return { when: "Manuel", kind: "Manuel" };
+}
+
+function humanCron(cron: string, timezone: string | null) {
+  const parts = cron.trim().split(/\s+/);
+  if (parts.length < 5) return cron || "Horaire";
+  const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
+  const time = minute === "0" || minute === "00" ? `${Number(hour)}h00` : `${Number(hour)}h${minute.padStart(2, "0")}`;
+  let when = "Chaque jour";
+  if (dayOfWeek !== "*" && dayOfMonth === "*" && month === "*") {
+    const names = dayOfWeek.split(",").map((day) => weekdays[Number(day)] ?? day);
+    when = names.length === 1 ? `Chaque ${names[0]}` : names.join(", ");
+  }
+  return `${when} ${time}${timezone ? ` (${timezone})` : ""}`;
+}
+
 function knownTargets(agents: BuildAgent[], links: string[]) {
   const targets = new Set<string>();
   for (const agent of agents) {
@@ -410,8 +587,40 @@ function checklistFor(file: Omit<BuildFile, "score" | "checklist">, declared: { 
       hint: "example_run.input et example_run.output, un cas réel.",
     },
   ];
-  const score = items.reduce((sum, item) => sum + (item.ok ? (item.id === "instructions" ? 25 : item.id === "integrations" || item.id === "connections" || item.id === "setup" ? 15 : 10) : 0), 0);
-  return { items, score };
+  const skillsNeeded = file.skills.length > 0;
+  const routinesNeeded = file.routines.length > 0;
+  const skillsOk = file.skills.every((skill) => skill.name && skill.description && skill.content.trim().length > 0);
+  const routinesOk = file.routines.every((routine) => routine.name && routine.prompt.trim().length > 0 && (routine.trigger.type !== "schedule" || Boolean(routine.trigger.cron)));
+  items.push(
+    {
+      id: "skills",
+      label: "Skills",
+      ok: !skillsNeeded || skillsOk,
+      required: skillsNeeded,
+      hint: skillsNeeded
+        ? "Chaque skill déclaré doit avoir name, description et le SKILL.md entier dans content."
+        : "Aucun skill. Ce n'est pas requis.",
+    },
+    {
+      id: "routines",
+      label: "Routines",
+      ok: !routinesNeeded || routinesOk,
+      required: routinesNeeded,
+      hint: routinesNeeded
+        ? "Chaque routine déclarée doit avoir son déclencheur et son prompt en entier."
+        : "Aucune routine. Ce n'est pas requis.",
+    },
+  );
+  const score = items.reduce((sum, item) => {
+    if (!item.ok && (item.id === "skills" || item.id === "routines")) return sum;
+    if (!item.ok) return sum;
+    if (item.id === "skills" || item.id === "routines") return sum;
+    if (item.id === "instructions") return sum + 25;
+    if (item.id === "integrations" || item.id === "connections" || item.id === "setup") return sum + 15;
+    return sum + 10;
+  }, 0);
+  const penalty = (skillsNeeded && !skillsOk ? 10 : 0) + (routinesNeeded && !routinesOk ? 10 : 0);
+  return { items, score: Math.max(0, score - penalty) };
 }
 
 export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "warnings"> & { blocked?: never } {
@@ -423,11 +632,12 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
   const root = parsed.data;
   const build = asRecord(root.build) ?? root;
   const errors: FileIssue[] = [];
-  const format = readString(root, "format");
-  if (format !== BUILD_FORMAT) {
+  const formatValue = readString(root, "format");
+  const format = FORMAT_VERSIONS.find((version) => version === formatValue);
+  if (!format) {
     errors.push({
       path: "format",
-      message: "Ajoutez format: agent-forge/v1 en tête du frontmatter.",
+      message: "Ajoutez format: agent-forge/v1 ou agent-forge/v1.1 en tête du frontmatter.",
     });
   }
 
@@ -523,8 +733,13 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
     errors.push({ path: "example_run", message: "Ajoutez example_run.input et example_run.output, un cas réel." });
   }
 
+  const agentIds = new Set(agents.map((agent) => agent.id));
+  const skillRead = readSkills(root.skills ?? build.skills, agentIds);
+  const routineRead = readRoutines(root.routines ?? build.routines, agentIds);
+  errors.push(...skillRead.errors, ...routineRead.errors);
+
   const draft = {
-    format: BUILD_FORMAT,
+    format: format ?? BUILD_FORMAT,
     slug: slug || "build",
     name: name || "Build",
     summary,
@@ -539,6 +754,8 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
     workflow: readWorkflow(root.workflow ?? build.workflow),
     setup,
     exampleRun,
+    skills: skillRead.skills,
+    routines: routineRead.routines,
     links,
     integrationsNone: explicitNone || isNone(rootIntegrations),
   };
@@ -609,6 +826,8 @@ export type BuildSource = {
   workflow?: WorkflowStep[];
   setup: SetupSpec;
   exampleRun: ExampleRun;
+  skills?: Skill[];
+  routines?: Routine[];
 };
 
 export function renderBuild(source: BuildSource) {
@@ -664,6 +883,27 @@ export function renderBuild(source: BuildSource) {
     })),
     setup: source.setup,
     example_run: { input: source.exampleRun.input, output: source.exampleRun.output },
+    skills: (source.skills ?? []).map((skill) => ({
+      name: skill.name,
+      description: skill.description,
+      content: skill.content,
+      helper_files: skill.helperFiles,
+      used_by: skill.usedBy,
+    })),
+    routines: (source.routines ?? []).map((routine) => ({
+      name: routine.name,
+      trigger: {
+        type: routine.trigger.type,
+        cron: routine.trigger.cron,
+        timezone: routine.trigger.timezone,
+        event_source: routine.trigger.eventSource,
+        filter: routine.trigger.filter,
+      },
+      prompt: routine.prompt,
+      delivers_to: routine.deliversTo,
+      agent: routine.agent,
+      timing: routine.timing,
+    })),
     ...(source.integrationsNone ? { integrations: "none" } : {}),
   };
   const yamlText = dumpYaml(front, { lineWidth: 88, noRefs: true, skipInvalid: true }).trim();
@@ -741,7 +981,7 @@ const sampleSource: BuildSource = {
 
 export const agentTemplate = renderBuild(sampleSource);
 
-export const exportPrompt = `Tu vas produire un seul fichier AGENT.md, format agent-forge/v1, qui décrit TA configuration réelle. Une autre personne doit pouvoir te recréer, outil compris, sans te redemander l'architecture.
+export const exportPrompt = `Tu vas produire un seul fichier AGENT.md, format agent-forge/v1.1, qui décrit TA configuration réelle. Une autre personne doit pouvoir te recréer, outil compris, sans te redemander l'architecture.
 
 Réponds uniquement avec le fichier. Pas de phrase avant, pas de phrase après. Commence par ---.
 
@@ -757,11 +997,13 @@ Fais l'inventaire toi-même. N'invente pas. Si tu ne peux pas voir une informati
 - workflow : étapes numérotées, dans l'ordre réel ;
 - setup : prerequisites, steps, env (noms seulement), accounts, cost, test (comment savoir que ça marche), limits ;
 - example_run : un vrai input et le output que tu produis, pas un placeholder.
+- skills[] : chaque skill que tu as, en entier. name, description (quand l'utiliser), content = le SKILL.md verbatim, pas un résumé. helper_files si le skill a d'autres fichiers : path + content verbatim. used_by : ids des agents qui s'en servent. S'il n'y en a aucun, écris skills: [].
+- routines[] : chaque routine enregistrée. name, trigger (type schedule|event|webhook|manual, cron, timezone, event_source comme gmail/slack/github, filter), prompt = le prompt sauvegardé verbatim, delivers_to (chat, canal Slack…), agent (id), timing exact|flexible. L'horaire doit être le vrai (cron + timezone), pas une approximation. S'il n'y en a aucune, écris routines: [].
 
 Frontmatter :
 
 \`\`\`yaml
-format: agent-forge/v1
+format: agent-forge/v1.1
 slug: un-slug-en-minuscules
 build:
   name: ...
@@ -779,12 +1021,12 @@ ${agentTemplate}`;
 export const buildJsonSchema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://agent-forge.local/format/schema.json",
-  title: "agent-forge/v1",
+  title: "agent-forge/v1.1",
   type: "object",
   required: ["format", "build", "agents", "connections", "triggers", "setup", "example_run"],
   additionalProperties: true,
   properties: {
-    format: { const: BUILD_FORMAT },
+    format: { enum: ["agent-forge/v1", "agent-forge/v1.1"] },
     slug: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
     tags: { type: "array", items: { type: "string" } },
     links: { type: "array", items: { type: "string" }, description: "Slugs d'autres builds Agent-Forge." },
@@ -861,6 +1103,54 @@ export const buildJsonSchema = {
       type: "object",
       required: ["input", "output"],
       properties: { input: { type: "string" }, output: { type: "string" } },
+    },
+    skills: {
+      type: "array",
+      description: "Optionnel. Vide si le build n'a pas de skill.",
+      items: {
+        type: "object",
+        required: ["name", "description", "content"],
+        properties: {
+          name: { type: "string" },
+          description: { type: "string" },
+          content: { type: "string", description: "Corps SKILL.md verbatim." },
+          helper_files: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["path", "content"],
+              properties: { path: { type: "string" }, content: { type: "string" } },
+            },
+          },
+          used_by: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+    routines: {
+      type: "array",
+      description: "Optionnel. Vide si le build n'a pas de routine.",
+      items: {
+        type: "object",
+        required: ["name", "trigger", "prompt"],
+        properties: {
+          name: { type: "string" },
+          trigger: {
+            type: "object",
+            required: ["type"],
+            properties: {
+              type: { enum: ["schedule", "event", "webhook", "manual"] },
+              cron: { type: "string" },
+              timezone: { type: "string" },
+              event_source: { type: "string" },
+              filter: { type: "string" },
+            },
+          },
+          prompt: { type: "string", description: "Prompt sauvegardé verbatim." },
+          delivers_to: { type: "string" },
+          agent: { type: "string" },
+          timing: { enum: ["exact", "flexible"] },
+        },
+      },
     },
   },
 } as const;

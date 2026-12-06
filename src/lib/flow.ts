@@ -1,4 +1,4 @@
-import type { BuildFile, Schedule } from "@/lib/build-spec";
+import { describeRoutine, type BuildFile, type Routine, type Schedule } from "@/lib/build-spec";
 
 export type FlowCard = {
   order: number;
@@ -8,7 +8,9 @@ export type FlowCard = {
   condition: string | null;
 };
 
-export function scheduleLabel(schedule: Schedule) {
+export function scheduleLabel(schedule: Schedule, routines: Routine[] = []) {
+  const scheduled = routines.find((routine) => routine.trigger.type === "schedule" && routine.trigger.cron);
+  if (scheduled) return `${describeRoutine(scheduled).when} · ${scheduled.name}`;
   if (schedule.frequency) return schedule.frequency;
   if (schedule.events.length) return schedule.events.join(" · ");
   if (schedule.cron) return schedule.cron;
