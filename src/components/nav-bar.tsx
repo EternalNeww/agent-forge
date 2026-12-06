@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { ForgeMark } from "@/components/forge-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
@@ -22,7 +21,7 @@ export function NavBar({
 
   useEffect(() => {
     function onScroll() {
-      setScrolled(window.scrollY > 4);
+      setScrolled(window.scrollY > 8);
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -30,57 +29,48 @@ export function NavBar({
   }, []);
 
   const links = [
-    { href: "/agents", label: "Explorer" },
+    { href: "/agents", label: "Agents" },
     { href: "/classement", label: "Classement" },
+    { href: "/format", label: "Format" },
   ];
 
   return (
-    <header className={`sticky top-0 z-40 bg-canvas ${scrolled ? "border-b border-[var(--border-tertiary)]" : "border-b border-transparent"}`}>
-      <div className="mx-auto flex min-h-14 w-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-        <Link href="/" className="flex items-center gap-2.5">
-          <ForgeMark className="size-8" />
-          <span className="text-title-sm tracking-normal">{site.name}</span>
+    <header className={`sticky top-0 z-40 bg-canvas/80 backdrop-blur-md ${scrolled ? "border-b border-[var(--border-tertiary)]" : "border-b border-transparent"}`}>
+      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+        <Link href="/" className="text-base font-semibold tracking-[-0.03em] text-ink">
+          {site.name}
         </Link>
-        <nav className="hidden items-center gap-5 md:flex">
+        <nav className="hidden items-center gap-8 md:flex">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="text-chrome text-[var(--ink-secondary)] hover:text-ink">
+            <Link key={link.href} href={link.href} className="text-sm text-[var(--ink-secondary)] transition-colors hover:text-ink">
               {link.label}
             </Link>
           ))}
-          <Link href="/agents#recherche" className="font-mono text-hint text-[var(--ink-tertiary)]" title="Recherche">
-            /
-          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button asChild className="hidden md:inline-flex">
+          <Button asChild variant="outline" className="hidden h-9 md:inline-flex">
             <Link href="/publish">Publier</Link>
           </Button>
-          {configured ? (
-            user ? (
-              <div className="hidden items-center gap-2 md:flex">
-                <Link href={`/u/${user.username}`} className="flex size-8 items-center justify-center rounded-full border border-[var(--border-primary)] font-mono text-[10px]" title={user.username}>
-                  {initials(user.username)}
-                </Link>
-                <form action="/auth/signout" method="post">
-                  <button type="submit" className="text-chrome text-[var(--ink-secondary)] hover:text-ink">
-                    Sortir
-                  </button>
-                </form>
-              </div>
-            ) : (
-              <Button asChild variant="ghost" className="hidden md:inline-flex">
-                <Link href="/auth/login">Connexion</Link>
-              </Button>
-            )
+          {configured && user ? (
+            <div className="hidden items-center gap-3 md:flex">
+              <Link href={`/u/${user.username}`} className="flex size-8 items-center justify-center rounded-full border border-[var(--border-primary)] text-[10px]" title={user.username}>
+                {initials(user.username)}
+              </Link>
+              <form action="/auth/signout" method="post">
+                <button type="submit" className="text-sm text-[var(--ink-secondary)] hover:text-ink">
+                  Sortir
+                </button>
+              </form>
+            </div>
           ) : (
-            <span className="hidden max-w-36 text-right text-hint text-[var(--ink-tertiary)] lg:inline">
-              Connexion bientôt disponible
-            </span>
+            <Button asChild variant="ghost" className="hidden h-9 md:inline-flex">
+              <Link href="/auth/login">Se connecter</Link>
+            </Button>
           )}
           <button
             type="button"
-            className="inline-flex size-8 items-center justify-center rounded-pill md:hidden"
+            className="inline-flex size-9 items-center justify-center md:hidden"
             aria-expanded={open}
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
             onClick={() => setOpen((value) => !value)}
@@ -91,36 +81,31 @@ export function NavBar({
       </div>
       {open ? (
         <div className="border-t border-[var(--border-tertiary)] px-5 py-4 md:hidden">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="text-chrome">
+              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="text-sm text-ink">
                 {link.label}
               </Link>
             ))}
-            <Link href="/publish" onClick={() => setOpen(false)} className="text-chrome">
+            <Link href="/publish" onClick={() => setOpen(false)} className="text-sm text-ink">
               Publier
-            </Link>
-            <Link href="/agents#recherche" onClick={() => setOpen(false)} className="font-mono text-hint text-[var(--ink-tertiary)]">
-              Recherche /
             </Link>
             {configured && user ? (
               <>
-                <Link href={`/u/${user.username}`} onClick={() => setOpen(false)} className="text-chrome">
+                <Link href={`/u/${user.username}`} onClick={() => setOpen(false)} className="text-sm text-ink">
                   {user.username}
                 </Link>
                 <form action="/auth/signout" method="post">
-                  <button type="submit" className="text-left text-chrome text-[var(--ink-secondary)]">
+                  <button type="submit" className="text-left text-sm text-[var(--ink-secondary)]">
                     Sortir
                   </button>
                 </form>
               </>
-            ) : null}
-            {configured && !user ? (
-              <Link href="/auth/login" onClick={() => setOpen(false)} className="text-chrome">
-                Connexion
+            ) : (
+              <Link href="/auth/login" onClick={() => setOpen(false)} className="text-sm text-ink">
+                Se connecter
               </Link>
-            ) : null}
-            {!configured ? <p className="text-hint text-[var(--ink-tertiary)]">Connexion bientôt disponible</p> : null}
+            )}
           </div>
         </div>
       ) : null}

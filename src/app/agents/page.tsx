@@ -36,9 +36,8 @@ export default async function AgentsPage({
       <FocusSearch />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">Catalogue</p>
-          <h1 className="mt-2 text-[clamp(36px,4vw,56px)] leading-[0.95] font-semibold tracking-[-0.04em]">
-            Tous les builds
+          <h1 className="text-[clamp(40px,5vw,64px)] leading-[0.95] font-semibold tracking-[-0.045em] text-ink">
+            Tous les agents
           </h1>
         </div>
         <p className="font-mono text-hint text-[var(--ink-tertiary)]">{countLabel}</p>

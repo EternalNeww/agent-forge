@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Landing } from "@/components/home/landing";
-import { getAgentBySlug, listAgents } from "@/lib/data";
+import { listAgents, leaderboard } from "@/lib/data";
+import type { ProfileRank } from "@/lib/data/types";
 
 export const dynamic = "force-dynamic";
 
@@ -19,15 +20,20 @@ export default async function Home({
   }
 
   const agents = await listAgents({ sort: "popular" });
-  const featured = agents.slice(0, 4);
-  const example = (await getAgentBySlug("marketing-supervisor")) ?? agents[0];
-  if (!example) {
-    redirect("/agents");
-  }
+  const board = await leaderboard("profiles", "all");
+  const ranks = board.filter((row): row is ProfileRank => "username" in row).slice(0, 5);
+  const creators = new Set(agents.map((agent) => agent.author.username)).size;
 
   return (
     <main>
-      <Landing featured={featured} example={example} />
+      <Landing
+        featured={agents.slice(0, 6)}
+        preview={agents[0] ?? null}
+        agents={agents.length}
+        copies={agents.reduce((sum, agent) => sum + agent.copies, 0)}
+        creators={creators}
+        ranks={ranks}
+      />
     </main>
   );
 }

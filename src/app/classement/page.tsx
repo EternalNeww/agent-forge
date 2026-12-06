@@ -43,7 +43,7 @@ export default async function ClassementPage({
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
-      <h1 className="text-3xl font-semibold tracking-[-0.03em] text-ink">Classement</h1>
+      <h1 className="text-[clamp(40px,5vw,64px)] leading-[0.95] font-semibold tracking-[-0.045em] text-ink">Classement</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         {boards.map((item) => (
           <Link

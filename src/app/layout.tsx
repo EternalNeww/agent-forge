@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
   weight: "variable",
 });
 
-const themeScript = `try{var t=localStorage.getItem("agent-forge-theme");var dark=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("agent-forge-theme");document.documentElement.classList.toggle("dark",t!=="light");}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${inter.variable} ${geistMono.variable} h-full`}
+      className={`${inter.variable} ${geistMono.variable} dark h-full`}
       suppressHydrationWarning
     >
       <head>

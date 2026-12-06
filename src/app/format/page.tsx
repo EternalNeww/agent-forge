@@ -14,7 +14,7 @@ export default function FormatPage() {
     <main className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-10 lg:px-12">
       <div className="lg:col-span-5">
         <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">format agent-forge/v1</p>
-        <h1 className="mt-3 text-[clamp(36px,4vw,56px)] leading-[0.95] font-semibold tracking-[-0.04em]">AGENT.md</h1>
+        <h1 className="mt-3 text-[clamp(40px,5vw,64px)] leading-[0.95] font-semibold tracking-[-0.045em] text-ink">AGENT.md</h1>
         <div className="mt-6 space-y-4 text-body text-[var(--ink-secondary)]">
           <p>
             Un build, un fichier. Le YAML décrit les agents, les outils, les connexions, l&apos;horaire et l&apos;installation.

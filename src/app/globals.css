@@ -235,16 +235,16 @@
 }
 
 .dark {
-  --canvas: #1e1d1d;
-  --pane: #282726;
-  --elevated: #191919;
-  --ink: #e6e5e3;
+  --canvas: #070707;
+  --pane: #101010;
+  --elevated: #161616;
+  --ink: #f5f5f3;
   --ink-secondary: color-mix(in srgb, var(--ink) 65%, transparent);
   --ink-tertiary: color-mix(in srgb, var(--ink) 47%, transparent);
   --wash: #ffffff;
-  --border-primary: #5f5e59;
-  --border-secondary: #383836;
-  --border-tertiary: #ffffff0f;
+  --border-primary: #2c2c2c;
+  --border-secondary: #1c1c1c;
+  --border-tertiary: #ffffff14;
   --primary: #e6e5e3;
   --primary-hover: #f8f8f7;
   --primary-active: #d4d3cf;
