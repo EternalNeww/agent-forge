@@ -26,7 +26,7 @@ export function AgentSearch({
     <form
       id="recherche"
       action="/agents"
-      className="flex h-11 items-center gap-2 rounded-pill border border-[var(--border-secondary)] bg-pane pr-1.5 pl-4"
+      className="flex h-11 min-w-0 items-center gap-2 overflow-hidden rounded-pill border border-[var(--border-secondary)] bg-pane pr-1.5 pl-4"
     >
       {tag ? <input type="hidden" name="tag" value={tag} /> : null}
       {sort === "recent" ? <input type="hidden" name="sort" value="recent" /> : null}
@@ -35,9 +35,9 @@ export function AgentSearch({
         id="agent-search"
         name="q"
         defaultValue={search}
-        placeholder="Rechercher un nom ou une description…"
+        placeholder="Chercher un agent…"
         aria-label="Rechercher un agent"
-        className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-[var(--ink-tertiary)]"
+        className="h-full w-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-[var(--ink-tertiary)]"
       />
       <span className="hidden font-mono text-hint text-[var(--ink-tertiary)] sm:inline">/</span>
       <Button type="submit" className="h-8 shrink-0 rounded-pill px-3">

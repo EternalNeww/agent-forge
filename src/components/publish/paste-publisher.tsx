@@ -7,7 +7,7 @@ import { CopyInstallButton } from "@/components/agents/copy-install-button";
 import { Button } from "@/components/ui/button";
 import { publishSource } from "@/app/actions/publish";
 import { reviewAgentFile, type FileReview } from "@/lib/agent-file";
-import { flowFromBuild, scheduleLabel } from "@/lib/flow";
+import { ficheStory, scheduleLabel } from "@/lib/flow";
 import { publishMessage } from "@/lib/share-doc";
 
 export function PastePublisher({
@@ -55,12 +55,13 @@ export function PastePublisher({
     router.push(`/agents/${result.slug}`);
   }
 
+  const story = current?.file ? ficheStory(current.file) : null;
   const blocked = (current?.blocked.length ?? 0) > 0;
   const invalid = !current?.file || (current.errors.length ?? 0) > 0 || blocked;
   const needsConfirm = (current?.warnings.length ?? 0) > 0 && !confirm;
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="space-y-10">
         {!configured ? (
           <p className="text-sm text-[var(--ink-secondary)]">
@@ -112,8 +113,10 @@ export function PastePublisher({
           {current?.file ? (
             <div className="space-y-3">
               <p className="text-base font-semibold text-ink">{current.file.name}</p>
-              <p className="max-w-xl text-sm text-[var(--ink-secondary)]">{current.file.summary}</p>
-              <BuildFlow steps={flowFromBuild(current.file)} schedule={scheduleLabel(current.file.schedule)} />
+              <p className="max-w-[70ch] text-sm leading-6 text-[var(--ink-secondary)]">{current.file.summary}</p>
+              {story?.kind === "flow" ? (
+                <BuildFlow steps={story.steps} schedule={scheduleLabel(current.file.schedule, current.file.routines)} />
+              ) : null}
             </div>
           ) : (
             <p className="text-sm text-[var(--ink-secondary)]">L&apos;aperçu s&apos;affiche dès que le fichier est lisible.</p>

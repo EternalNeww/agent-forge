@@ -4,7 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-export function ForkLink({ slug, variant = "outline" }: { slug: string; variant?: "default" | "outline" }) {
+export function ForkLink({
+  slug,
+  variant = "outline",
+  className,
+}: {
+  slug: string;
+  variant?: "default" | "outline";
+  className?: string;
+}) {
   const router = useRouter();
   const [splitting, setSplitting] = useState(false);
 
@@ -12,7 +20,7 @@ export function ForkLink({ slug, variant = "outline" }: { slug: string; variant?
     <Button
       type="button"
       variant={variant}
-      className={splitting ? "fork-split" : undefined}
+      className={splitting ? `fork-split ${className ?? ""}` : className}
       onClick={() => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const href = `/publish?fork=${slug}`;

@@ -28,7 +28,7 @@ export default async function AgentPage({
   if (!agent) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
+    <main className="mx-auto w-full max-w-[1080px] px-5 py-8 sm:px-8">
       <Link href="/agents" className="text-sm text-[var(--ink-secondary)] underline-offset-4 hover:text-ink hover:underline">
         Retour aux agents
       </Link>

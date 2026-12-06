@@ -46,7 +46,7 @@ export function LikeButton({
         className={`inline-flex items-center gap-1.5 font-mono text-hint ${liked ? "text-ink" : "text-[var(--ink-secondary)]"}`}
       >
         <Heart className="size-3.5" strokeWidth={1.5} fill={liked ? "currentColor" : "none"} />
-        {compact ? formatCount(count) : `${formatCount(count)} j'aime`}
+        {count === 0 ? "J'aime" : compact ? formatCount(count) : `${formatCount(count)} j'aime`}
       </button>
       {error ? <span className="text-hint text-destructive">{error}</span> : null}
     </span>

@@ -15,9 +15,7 @@ build:
     useful structure, defaults new bots to zero, and never creates or changes anything
     without your exact yes.
   category: operations
-  notes: >-
-    Notes et playbooks repris des fiches publiques Grok Bot. Le prompt système complet
-    n'était pas publié.
+  notes: null
   license: null
   version: 0.1.0
 agents:
@@ -127,9 +125,7 @@ setup:
     envoyer. La réponse doit citer les connecteurs déclarés, s'appuyer sur les notes
     publiques, et ne pas inventer d'envoi.
   limits: >-
-    Ne rien envoyer, publier ou payer sans accord explicite. Le prompt système complet
-    et le corps des SKILL.md n'étaient pas publics : les notes et descriptions « Use
-    when » sont tout ce qui a été repris. Les secrets, scripts et MCP non standard ne
+    Ne rien envoyer, publier ou payer sans accord explicite. Les secrets, scripts et MCP non standard ne
     sont pas inclus ; il faut reconnecter les apps après copie.
 example_run:
   input: Présente-toi, dis-moi quoi brancher pour que tu travailles, et ne rien envoyer.

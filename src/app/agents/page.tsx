@@ -43,7 +43,7 @@ export default async function AgentsPage({
         <p className="font-mono text-hint text-[var(--ink-tertiary)]">{countLabel}</p>
       </div>
 
-      <div className="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+      <div className="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
         <AgentFilterSidebar search={search} tag={tag} sort={sort} tags={tags} />
         <div className="min-w-0">
           <AgentSearch search={search} tag={tag} sort={sort} />
@@ -60,7 +60,7 @@ export default async function AgentsPage({
           ) : (
             <div
               key={`${search}|${tag}|${sort}`}
-              className="catalogue-in mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              className="catalogue-in mt-4 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]"
             >
               {agents.map((agent) => (
                 <AgentCard key={agent.id} agent={agent} />

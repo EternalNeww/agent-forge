@@ -37,7 +37,7 @@ export function CopyFileButton({
   }
 
   return (
-    <span className="relative inline-flex flex-col items-start">
+    <span className="relative flex w-full flex-col items-stretch">
       {burst > 0 ? <span key={burst} className="copy-burst" aria-hidden="true" /> : null}
       <Button type="button" variant={variant} className={className} onClick={() => void onCopy()}>
         {copied ? <Check strokeWidth={1.5} /> : null}
