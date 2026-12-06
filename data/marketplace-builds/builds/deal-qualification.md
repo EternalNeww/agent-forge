@@ -340,7 +340,8 @@ skills:
 routines:
   - name: Friday stage audit
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday afternoon"
       cron: null
       timezone: null
       event_source: null

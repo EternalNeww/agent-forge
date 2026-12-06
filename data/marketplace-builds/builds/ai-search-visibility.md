@@ -404,7 +404,8 @@ skills:
 routines:
   - name: Weekly visibility brief
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every week"
       cron: null
       timezone: null
       event_source: null
@@ -417,7 +418,8 @@ routines:
     timing: flexible
   - name: Top prompt spot check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Twice a week"
       cron: null
       timezone: null
       event_source: null

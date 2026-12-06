@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Landing } from "@/components/home/landing";
 import { listAgents, leaderboard } from "@/lib/data";
+import { marketplaceTopSlugs } from "@/lib/data/marketplace";
 import type { ProfileRank } from "@/lib/data/types";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +24,19 @@ export default async function Home({
   const board = await leaderboard("profiles", "all");
   const ranks = board.filter((row): row is ProfileRank => "username" in row).slice(0, 5);
   const creators = new Set(agents.map((agent) => agent.author.username)).size;
+  const quiet = agents.every((agent) => agent.copies === 0 && agent.likes === 0);
+  const featured = quiet
+    ? marketplaceTopSlugs()
+        .map((slug) => agents.find((agent) => agent.slug === slug))
+        .filter((agent): agent is NonNullable<typeof agent> => Boolean(agent))
+        .slice(0, 6)
+    : agents.slice(0, 6);
 
   return (
     <main>
       <Landing
-        featured={agents.slice(0, 6)}
-        preview={agents[0] ?? null}
+        featured={featured}
+        preview={featured[0] ?? null}
         agents={agents.length}
         copies={agents.reduce((sum, agent) => sum + agent.copies, 0)}
         creators={creators}

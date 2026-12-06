@@ -496,7 +496,8 @@ skills:
 routines:
   - name: Sequencer daily
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday mornings at 8am in the user's timezone"
       cron: null
       timezone: null
       event_source: null
@@ -510,7 +511,8 @@ routines:
     timing: flexible
   - name: Daily prospects
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday mornings at 7am in the user's timezone"
       cron: null
       timezone: null
       event_source: null
@@ -524,7 +526,8 @@ routines:
     timing: flexible
   - name: Inbox triage
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Hourly from 9am to 5pm on weekdays in the user's timezone"
       cron: null
       timezone: null
       event_source: null
@@ -538,7 +541,8 @@ routines:
     timing: flexible
   - name: CRM sequence guard
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday evenings at 6pm in the user's timezone"
       cron: null
       timezone: null
       event_source: null

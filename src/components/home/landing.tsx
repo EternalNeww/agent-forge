@@ -166,7 +166,9 @@ export function Landing({
                   <span className="mr-4 font-mono text-sm text-[var(--ink-secondary)]">0{index + 1}</span>
                   {rank.username}
                 </Link>
-                <span className="shrink-0 text-sm text-[var(--ink-secondary)]">{formatCount(rank.score)} pts</span>
+                <span className="shrink-0 text-sm text-[var(--ink-secondary)]">
+                  {rank.score > 0 ? `${formatCount(rank.score)} pts` : "Nouveau"}
+                </span>
               </li>
             ))}
           </ol>

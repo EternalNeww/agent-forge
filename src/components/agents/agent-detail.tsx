@@ -33,7 +33,9 @@ export function AgentDetail({ agent }: { agent: Agent }) {
       <header className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="text-3xl font-semibold tracking-[-0.03em] text-ink">{agent.name}</h1>
-          <p className="text-sm text-[var(--ink-secondary)]">{build.score === 100 ? "Fiche complète" : `${build.score}/100`}</p>
+          <p className="text-sm text-[var(--ink-secondary)]">
+            {build.partial ? "Fiche partielle — prompt complet à venir" : build.score === 100 ? "Fiche complète" : `${build.score}/100`}
+          </p>
         </div>
         <p className="max-w-2xl text-base text-[var(--ink-secondary)]">{agent.shortDescription}</p>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-tertiary)] pt-4">
@@ -51,9 +53,15 @@ export function AgentDetail({ agent }: { agent: Agent }) {
             ) : null}
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm text-ink">
-            <span>{formatCount(agent.copies)} copies</span>
-            <span>{formatCount(agent.forks)} forks</span>
-            <span>{formatCount(agent.likes)} aime</span>
+            {agent.copies + agent.forks + agent.likes === 0 ? (
+              <span className="text-[var(--ink-secondary)]">Nouveau</span>
+            ) : (
+              <>
+                <span>{formatCount(agent.copies)} copies</span>
+                <span>{formatCount(agent.forks)} forks</span>
+                <span>{formatCount(agent.likes)} aime</span>
+              </>
+            )}
             <LikeButton slug={agent.slug} likes={agent.likes} />
           </div>
         </div>

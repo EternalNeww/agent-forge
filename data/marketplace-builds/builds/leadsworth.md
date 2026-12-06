@@ -409,7 +409,8 @@ skills:
 routines:
   - name: Daily lead triage
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -422,7 +423,8 @@ routines:
     timing: flexible
   - name: Weekly pipeline report
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null

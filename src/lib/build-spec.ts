@@ -86,6 +86,7 @@ export type Skill = {
 export type RoutineTrigger = {
   type: "schedule" | "event" | "webhook" | "manual";
   cron: string | null;
+  cadence: string | null;
   timezone: string | null;
   eventSource: string | null;
   filter: string | null;
@@ -128,6 +129,7 @@ export type BuildFile = {
   routines: Routine[];
   links: string[];
   integrationsNone: boolean;
+  partial: boolean;
   score: number;
   checklist: ChecklistItem[];
 };
@@ -384,9 +386,10 @@ const skillSchema = z.object({
 
 const routineSchema = z.object({
   name: z.string().trim().min(1, "Chaque routine a besoin d'un name."),
-  trigger: z.object({
+    trigger: z.object({
     type: z.enum(["schedule", "event", "webhook", "manual"]),
     cron: z.string().trim().min(1).nullable().default(null),
+    cadence: z.string().trim().min(1).nullable().default(null),
     timezone: z.string().trim().min(1).nullable().default(null),
     eventSource: z.string().trim().min(1).nullable().default(null),
     filter: z.string().trim().min(1).nullable().default(null),
@@ -452,6 +455,7 @@ function readRoutines(value: unknown, agentIds: Set<string>) {
       trigger: {
         type: type === "schedule" || type === "event" || type === "webhook" || type === "manual" ? type : "manual",
         cron: readString(trigger, "cron") ?? null,
+        cadence: readString(trigger, "cadence") ?? null,
         timezone: readString(trigger, "timezone") ?? null,
         eventSource: readString(trigger, "event_source", "eventSource") ?? null,
         filter: readString(trigger, "filter") ?? null,
@@ -468,8 +472,11 @@ function readRoutines(value: unknown, agentIds: Set<string>) {
       errors.push({ path: "routines", message: parsed.error.issues[0]?.message ?? "Routine incomplète." });
       continue;
     }
-    if (parsed.data.trigger.type === "schedule" && !parsed.data.trigger.cron) {
-      errors.push({ path: "routines", message: `La routine « ${parsed.data.name} » est un horaire : ajoutez trigger.cron.` });
+    if (parsed.data.trigger.type === "schedule" && !parsed.data.trigger.cron && !parsed.data.trigger.cadence) {
+      errors.push({
+        path: "routines",
+        message: `La routine « ${parsed.data.name} » est un horaire : ajoutez trigger.cron ou trigger.cadence.`,
+      });
     }
     if (parsed.data.agent && !agentIds.has(parsed.data.agent)) {
       errors.push({
@@ -487,6 +494,10 @@ const weekdays = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi",
 export function describeRoutine(routine: Routine) {
   const trigger = routine.trigger;
   if (trigger.type === "schedule") {
+    if (trigger.cadence) {
+      const tz = trigger.timezone && !trigger.cadence.includes(trigger.timezone) ? ` (${trigger.timezone})` : "";
+      return { when: `${trigger.cadence}${tz}`, kind: "Horaire" };
+    }
     return { when: humanCron(trigger.cron ?? "", trigger.timezone), kind: "Horaire" };
   }
   if (trigger.type === "event") {
@@ -504,8 +515,14 @@ function humanCron(cron: string, timezone: string | null) {
   const time = minute === "0" || minute === "00" ? `${Number(hour)}h00` : `${Number(hour)}h${minute.padStart(2, "0")}`;
   let when = "Chaque jour";
   if (dayOfWeek !== "*" && dayOfMonth === "*" && month === "*") {
-    const names = dayOfWeek.split(",").map((day) => weekdays[Number(day)] ?? day);
-    when = names.length === 1 ? `Chaque ${names[0]}` : names.join(", ");
+    const names = dayOfWeek.split(",").map((day) => {
+      if (day.includes("-")) {
+        const [start, end] = day.split("-");
+        return `${weekdays[Number(start)] ?? start}–${weekdays[Number(end)] ?? end}`;
+      }
+      return weekdays[Number(day)] ?? day;
+    });
+    when = names.length === 1 && !dayOfWeek.includes("-") ? `Chaque ${names[0]}` : names.join(", ");
   }
   return `${when} ${time}${timezone ? ` (${timezone})` : ""}`;
 }
@@ -521,7 +538,17 @@ function knownTargets(agents: BuildAgent[], links: string[]) {
   return targets;
 }
 
-function checklistFor(file: Omit<BuildFile, "score" | "checklist">, declared: { connections: boolean; integrations: boolean }) {
+export function isPartialBuild(file: { notes: string | null; agents: { instructions: string }[]; skills: { content: string }[] }) {
+  const notes = `${file.notes ?? ""}\n${file.agents.map((agent) => agent.instructions).join("\n")}`;
+  const publicNotes =
+    /complete system prompt[\s\S]{0,120}was not published/i.test(notes) ||
+    /prompt système complet/i.test(notes) ||
+    /What it already knows/i.test(notes);
+  const partialSkill = file.skills.some((skill) => /content:\s*partial/i.test(skill.content));
+  return publicNotes || partialSkill;
+}
+
+function checklistFor(file: Omit<BuildFile, "score" | "checklist" | "partial">, declared: { connections: boolean; integrations: boolean }) {
   const instructionsOk = file.agents.length > 0 && file.agents.every((agent) => agent.instructions.trim().length >= 20);
   const hasTool = file.agents.some((agent) => agent.mcpServers.length + agent.integrations.length > 0);
   const integrationsOk = hasTool || file.integrationsNone;
@@ -590,7 +617,12 @@ function checklistFor(file: Omit<BuildFile, "score" | "checklist">, declared: { 
   const skillsNeeded = file.skills.length > 0;
   const routinesNeeded = file.routines.length > 0;
   const skillsOk = file.skills.every((skill) => skill.name && skill.description && skill.content.trim().length > 0);
-  const routinesOk = file.routines.every((routine) => routine.name && routine.prompt.trim().length > 0 && (routine.trigger.type !== "schedule" || Boolean(routine.trigger.cron)));
+  const routinesOk = file.routines.every(
+    (routine) =>
+      routine.name &&
+      routine.prompt.trim().length > 0 &&
+      (routine.trigger.type !== "schedule" || Boolean(routine.trigger.cron || routine.trigger.cadence)),
+  );
   items.push(
     {
       id: "skills",
@@ -759,13 +791,15 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
     links,
     integrationsNone: explicitNone || isNone(rootIntegrations),
   };
-  const { items, score } = checklistFor(draft, { connections: connectionsDeclared, integrations: hasTool || explicitNone || isNone(rootIntegrations) });
+  const checked = checklistFor(draft, { connections: connectionsDeclared, integrations: hasTool || explicitNone || isNone(rootIntegrations) });
+  const partial = isPartialBuild(draft);
+  const score = partial ? Math.min(checked.score, 80) : checked.score;
 
   return {
-    file: { ...draft, score, checklist: items },
+    file: { ...draft, partial, score, checklist: checked.items },
     errors,
     score,
-    checklist: items,
+    checklist: checked.items,
   };
 }
 
@@ -895,6 +929,7 @@ export function renderBuild(source: BuildSource) {
       trigger: {
         type: routine.trigger.type,
         cron: routine.trigger.cron,
+        cadence: routine.trigger.cadence,
         timezone: routine.trigger.timezone,
         event_source: routine.trigger.eventSource,
         filter: routine.trigger.filter,
@@ -1140,6 +1175,7 @@ export const buildJsonSchema = {
             properties: {
               type: { enum: ["schedule", "event", "webhook", "manual"] },
               cron: { type: "string" },
+              cadence: { type: "string", description: "Human schedule when no cron is published, e.g. Every Friday." },
               timezone: { type: "string" },
               event_source: { type: "string" },
               filter: { type: "string" },

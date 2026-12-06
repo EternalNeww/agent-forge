@@ -492,7 +492,8 @@ skills:
 routines:
   - name: Daily hiring brief
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -518,7 +519,8 @@ routines:
     timing: flexible
   - name: Afternoon loop check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday afternoon"
       cron: null
       timezone: null
       event_source: null
@@ -531,7 +533,8 @@ routines:
     timing: flexible
   - name: Urgent thread check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Through the workday"
       cron: null
       timezone: null
       event_source: null
@@ -544,7 +547,8 @@ routines:
     timing: flexible
   - name: Candidate reply drafts
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Through the workday"
       cron: null
       timezone: null
       event_source: null
@@ -557,7 +561,8 @@ routines:
     timing: flexible
   - name: Interview coaching review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a week"
       cron: null
       timezone: null
       event_source: null
@@ -570,7 +575,8 @@ routines:
     timing: flexible
   - name: Weekly pipeline review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday afternoon"
       cron: null
       timezone: null
       event_source: null

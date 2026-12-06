@@ -431,7 +431,8 @@ routines:
     timing: flexible
   - name: Friday recap roundup
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday"
       cron: null
       timezone: null
       event_source: null

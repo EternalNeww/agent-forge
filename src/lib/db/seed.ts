@@ -1,16 +1,17 @@
 import { createHash } from "crypto";
-import { and, eq, inArray, notInArray } from "drizzle-orm";
-import { flattenModels, flattenTools, parseBuild, renderBuild } from "@/lib/build-spec";
+import { eq, inArray, or, sql } from "drizzle-orm";
+import { flattenModels, flattenTools, reviewAgentFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
 import { loadEnvFiles } from "@/lib/db/load-env";
-import { agentLinks, agents, copyEvents, likes, users } from "@/lib/db/schema";
+import { agentLinks, agents, users } from "@/lib/db/schema";
 import { demoBuilds, demoProfiles } from "@/lib/data/demo-builds";
+import { loadMarketplace } from "@/lib/data/marketplace";
 
 loadEnvFiles();
 
-function copiesFor(stars: number, forks: number) {
-  return Math.round(stars * 1.8 + forks * 4);
-}
+const demoSlugs = demoBuilds.map((demo) => demo.source.slug);
+const demoIds = demoProfiles.map((profile) => profile.id);
+const demoGithub = demoProfiles.flatMap((profile) => (profile.githubId ? [profile.githubId] : []));
 
 async function main() {
   const db = getDb();
@@ -19,36 +20,60 @@ async function main() {
     process.exit(1);
   }
 
-  for (const author of demoProfiles) {
-    await db
-      .insert(users)
-      .values({
-        id: author.id,
-        githubId: author.githubId ?? author.id,
-        username: author.username,
-        name: author.username,
-        avatarUrl: author.avatarUrl,
-      })
-      .onConflictDoNothing({ target: users.githubId });
+  const catalog = loadMarketplace();
+  await db.delete(agents).where(inArray(agents.slug, demoSlugs));
+
+  const demoUsers = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(or(inArray(users.id, demoIds), inArray(users.githubId, demoGithub)));
+  for (const user of demoUsers) {
+    const [still] = await db.select({ id: agents.id }).from(agents).where(eq(agents.authorId, user.id)).limit(1);
+    if (!still) await db.delete(users).where(eq(users.id, user.id));
   }
 
-  const slugs = demoBuilds.map((demo) => demo.source.slug);
-  await db.delete(agents).where(and(inArray(agents.authorId, demoProfiles.map((author) => author.id)), notInArray(agents.slug, slugs)));
-
-  const savedIds = new Map<string, string>();
-  const ordered = [...demoBuilds].sort((a, b) => Number(Boolean(a.parentId)) - Number(Boolean(b.parentId)));
-  for (const demo of ordered) {
-    const content = renderBuild(demo.source);
-    const parsed = parseBuild(content);
-    if (!parsed.file || parsed.errors.length) {
-      throw new Error(`${demo.source.slug}: ${parsed.errors.map((issue) => issue.message).join(" | ")}`);
+  const authorIds = new Map<string, string>();
+  for (const author of catalog.authors) {
+    const githubId = author.githubId ?? `marketplace:${author.username}`;
+    const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.githubId, githubId)).limit(1);
+    if (existing) {
+      await db
+        .update(users)
+        .set({ username: author.username, name: author.name, avatarUrl: author.avatarUrl })
+        .where(eq(users.id, existing.id));
+      authorIds.set(author.id, existing.id);
+      continue;
     }
-    const file = parsed.file;
+    const [idTaken] = await db.select({ id: users.id }).from(users).where(eq(users.id, author.id)).limit(1);
+    const [created] = await db
+      .insert(users)
+      .values({
+        ...(idTaken ? {} : { id: author.id }),
+        githubId,
+        username: author.username,
+        name: author.name,
+        avatarUrl: author.avatarUrl,
+      })
+      .returning({ id: users.id });
+    if (created) authorIds.set(author.id, created.id);
+  }
+
+  let upserted = 0;
+  for (const item of catalog.items) {
+    const review = await reviewAgentFile(item.content);
+    if (!review.file || review.errors.length || review.blocked.length) {
+      throw new Error(
+        `${item.entry.slug}: ${[...review.errors.map((issue) => issue.message), ...review.blocked].join(" | ")}`,
+      );
+    }
+    const file = review.file;
+    const authorId = authorIds.get(item.author.id);
+    if (!authorId) throw new Error(`Auteur non enregistré pour ${file.slug}`);
     const spec = {
       name: file.name,
       description: file.summary,
-      content,
-      contentHash: createHash("sha256").update(content).digest("hex"),
+      content: item.content,
+      contentHash: review.hash ?? createHash("sha256").update(item.content).digest("hex"),
       tags: file.tags,
       tools: flattenTools(file),
       models: flattenModels(file),
@@ -66,87 +91,56 @@ async function main() {
       skills: file.skills,
       routines: file.routines,
       completenessScore: file.score,
-      verified: file.score === 100,
-      updatedAt: new Date(),
+      verified: !file.partial && file.score === 100,
+      suspicious: review.warnings.length > 0,
+      authorId,
+      updatedAt: new Date(item.updatedAt),
     };
-    let parentId: string | null = null;
-    if (demo.parentId) {
-      const parent = demoBuilds.find((item) => item.id === demo.parentId);
-      if (parent) parentId = savedIds.get(parent.source.slug) ?? null;
-    }
-    const [existing] = await db.select({ id: agents.id }).from(agents).where(eq(agents.slug, file.slug)).limit(1);
+
+    const [existing] = await db
+      .select({ id: agents.id, githubId: users.githubId })
+      .from(agents)
+      .innerJoin(users, eq(agents.authorId, users.id))
+      .where(eq(agents.slug, file.slug))
+      .limit(1);
     let savedId = existing?.id;
+    if (existing && existing.githubId && !existing.githubId.startsWith("marketplace:") && !demoGithub.includes(existing.githubId)) {
+      console.log(`conserve ${file.slug} (publié par un compte réel)`);
+      continue;
+    }
     if (savedId) {
-      await db.update(agents).set(parentId ? { ...spec, parentId } : spec).where(eq(agents.id, savedId));
+      await db.update(agents).set(spec).where(eq(agents.id, savedId));
     } else {
-      const [taken] = await db.select({ id: agents.id }).from(agents).where(eq(agents.id, demo.id)).limit(1);
+      const [taken] = await db.select({ id: agents.id }).from(agents).where(eq(agents.id, item.entry.id)).limit(1);
       const [created] = await db
         .insert(agents)
         .values({
-          ...(taken ? {} : { id: demo.id }),
+          ...(taken ? {} : { id: item.entry.id }),
           slug: file.slug,
-          authorId: demo.author.id,
-          parentId,
-          copiesCount: copiesFor(demo.stars, demo.forks),
-          forksCount: demo.forks,
-          likesCount: demo.stars,
-          views: demo.views,
-          suspicious: false,
-          createdAt: new Date(demo.createdAt),
+          parentId: null,
+          copiesCount: 0,
+          forksCount: 0,
+          likesCount: 0,
+          views: 0,
+          createdAt: new Date(item.updatedAt),
           ...spec,
         })
         .returning({ id: agents.id });
       savedId = created?.id;
     }
     if (!savedId) continue;
-    savedIds.set(file.slug, savedId);
+    upserted += 1;
     await db.delete(agentLinks).where(eq(agentLinks.fromAgentId, savedId));
     if (file.links.length) {
       await db.insert(agentLinks).values(file.links.map((toSlug) => ({ fromAgentId: savedId, toSlug })));
     }
   }
 
-  const authorIds = demoProfiles.map((author) => author.id);
-  const now = Date.now();
-  for (const demo of demoBuilds) {
-    const agentId = savedIds.get(demo.source.slug);
-    if (!agentId) continue;
-    const [existingCopy] = await db.select({ id: copyEvents.id }).from(copyEvents).where(eq(copyEvents.agentId, agentId)).limit(1);
-    if (!existingCopy && copiesFor(demo.stars, demo.forks) > 0) {
-      await db.insert(copyEvents).values([
-        ...Array.from({ length: 6 }, (_, index) => ({
-          agentId,
-          createdAt: new Date(now - (index + 1) * 20 * 60 * 60 * 1000),
-          ipHash: null,
-        })),
-        ...Array.from({ length: 8 }, (_, index) => ({
-          agentId,
-          createdAt: new Date(now - (8 + index) * 24 * 60 * 60 * 1000),
-          ipHash: null,
-        })),
-      ]);
-    }
-
-    const [existingLike] = await db.select({ userId: likes.userId }).from(likes).where(eq(likes.agentId, agentId)).limit(1);
-    if (!existingLike) {
-      const likers = authorIds.filter((id) => id !== demo.author.id).slice(0, 3);
-      if (likers.length) {
-        await db.insert(likes).values(
-          likers.map((userId, index) => ({
-            userId,
-            agentId,
-            createdAt: new Date(now - (index < 2 ? 2 : 12) * 24 * 60 * 60 * 1000),
-          })),
-        );
-      }
-    }
-  }
-
-  console.log(`Seed terminé : ${demoProfiles.length} auteurs, ${demoBuilds.length} builds.`);
-  process.exit(0);
+  const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(agents);
+  console.log(`seed: ${upserted} fiches marketplace, ${count} agents en base.`);
 }
 
-main().catch((error: unknown) => {
+main().catch((error) => {
   console.error(error);
   process.exit(1);
 });

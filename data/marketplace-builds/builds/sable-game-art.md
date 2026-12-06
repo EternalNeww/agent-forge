@@ -338,7 +338,8 @@ skills:
 routines:
   - name: Weekly art review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a week"
       cron: null
       timezone: null
       event_source: null
@@ -352,7 +353,8 @@ routines:
     timing: flexible
   - name: Weekly reference sweep
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a week"
       cron: null
       timezone: null
       event_source: null

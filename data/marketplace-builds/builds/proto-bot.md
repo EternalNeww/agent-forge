@@ -408,7 +408,8 @@ skills:
 routines:
   - name: Prototype rundown
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday mornings at 9"
       cron: null
       timezone: null
       event_source: null
@@ -421,7 +422,8 @@ routines:
     timing: flexible
   - name: Craft scan
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Mondays at 10"
       cron: null
       timezone: null
       event_source: null

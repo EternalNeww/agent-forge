@@ -318,7 +318,8 @@ skills:
 routines:
   - name: Inbox sweep
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Twice each weekday"
       cron: null
       timezone: null
       event_source: null
@@ -331,7 +332,8 @@ routines:
     timing: flexible
   - name: End-of-day review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Each weekday evening"
       cron: null
       timezone: null
       event_source: null
@@ -344,7 +346,8 @@ routines:
     timing: flexible
   - name: Voice tune-up
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Each Friday"
       cron: null
       timezone: null
       event_source: null

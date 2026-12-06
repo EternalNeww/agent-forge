@@ -9,7 +9,7 @@ export type FlowCard = {
 };
 
 export function scheduleLabel(schedule: Schedule, routines: Routine[] = []) {
-  const scheduled = routines.find((routine) => routine.trigger.type === "schedule" && routine.trigger.cron);
+  const scheduled = routines.find((routine) => routine.trigger.type === "schedule" && (routine.trigger.cadence || routine.trigger.cron));
   if (scheduled) return `${describeRoutine(scheduled).when} · ${scheduled.name}`;
   if (schedule.frequency) return schedule.frequency;
   if (schedule.events.length) return schedule.events.join(" · ");

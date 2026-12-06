@@ -429,7 +429,8 @@ skills:
 routines:
   - name: Weekday status check-in
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays at 9am in the user's timezone (the user can pick a different time or cadence)"
       cron: null
       timezone: null
       event_source: null
@@ -444,7 +445,8 @@ routines:
     timing: flexible
   - name: Friday week ahead
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Fridays at 4pm in the user's timezone"
       cron: null
       timezone: null
       event_source: null

@@ -67,7 +67,7 @@ Inspect THIS session. Do not invent. If you cannot see something, write "À COMP
 Export everything you actually have:
 - agents: id, name, role, platform, model, and the full system prompt verbatim (a Markdown section ## <id> for each agent).
 - skills: name, description (when to use it), content = the full SKILL.md verbatim, helper_files with path and content verbatim, used_by agent ids. If there are none, skills: [].
-- routines: name, trigger.type (schedule, event, webhook, or manual), trigger.cron, trigger.timezone, trigger.event_source (gmail, slack, github, …), trigger.filter, prompt = the saved prompt verbatim, delivers_to, agent id, timing (exact or flexible). If there are none, routines: [].
+- routines: name, trigger.type (schedule, event, webhook, or manual), trigger.cron or trigger.cadence (human text such as "Every Friday" when no cron is published), trigger.timezone, trigger.event_source (gmail, slack, github, …), trigger.filter, prompt = the saved prompt verbatim, delivers_to, agent id, timing (exact or flexible). If there are none, routines: [].
 - MCP servers, plugins, connectors and APIs: name, purpose, package or URL, scopes, env var names, setup link. If there are none, integrations: none.
 - connections: from, to, type, payload, condition. Every endpoint must be an agent id, a tool name, or a link slug.
 - workflow: ordered steps.

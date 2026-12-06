@@ -165,7 +165,8 @@ skills:
 routines:
   - name: Daily Exclusive long-form check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Daily scan for new public long-form videos"
       cron: null
       timezone: null
       event_source: null
@@ -178,7 +179,8 @@ routines:
     timing: flexible
   - name: Daily Digest social pulse
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Email yesterday's digest first"
       cron: null
       timezone: null
       event_source: null
@@ -204,7 +206,8 @@ routines:
     timing: flexible
   - name: Weekday hourly dashboard book
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday intra-day public dashboard refresh at :35 (catch at :40)"
       cron: null
       timezone: null
       event_source: null
@@ -217,7 +220,8 @@ routines:
     timing: flexible
   - name: Weekday close dashboard book
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Official cash-close public dashboard ship at 3:15 local"
       cron: null
       timezone: null
       event_source: null

@@ -432,7 +432,8 @@ skills:
 routines:
   - name: Weekly site audit
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Monday at 8am in the user's timezone"
       cron: null
       timezone: null
       event_source: null

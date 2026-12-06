@@ -360,7 +360,8 @@ skills:
 routines:
   - name: Weekly library check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null
@@ -374,7 +375,8 @@ routines:
     timing: flexible
   - name: Ready for dev sweep
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday afternoon"
       cron: null
       timezone: null
       event_source: null

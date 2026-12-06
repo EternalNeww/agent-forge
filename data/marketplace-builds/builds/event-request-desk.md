@@ -461,7 +461,8 @@ skills:
 routines:
   - name: Weekday intake sweep
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -474,7 +475,8 @@ routines:
     timing: flexible
   - name: Weekly queue review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null
@@ -487,7 +489,8 @@ routines:
     timing: flexible
   - name: Weekly commitment check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Thursday morning"
       cron: null
       timezone: null
       event_source: null

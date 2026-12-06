@@ -367,7 +367,8 @@ skills:
 routines:
   - name: Renewal window watch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekly scan of the vendor database for contracts renewing inside the priority window (default 120 days) that have no Focus tag or thesis yet"
       cron: null
       timezone: null
       event_source: null
@@ -381,7 +382,8 @@ routines:
     timing: flexible
   - name: Monthly inventory refresh
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Monthly re-pull of Ramp cards and bills"
       cron: null
       timezone: null
       event_source: null

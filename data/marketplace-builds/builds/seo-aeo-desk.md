@@ -359,7 +359,8 @@ skills:
 routines:
   - name: Content ideas digest
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a week"
       cron: null
       timezone: null
       event_source: null
@@ -372,7 +373,8 @@ routines:
     timing: flexible
   - name: Weekly search report
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null
@@ -385,7 +387,8 @@ routines:
     timing: flexible
   - name: Topic watch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Each weekday morning"
       cron: null
       timezone: null
       event_source: null

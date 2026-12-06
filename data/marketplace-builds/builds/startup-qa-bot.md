@@ -292,7 +292,8 @@ skills:
 routines:
   - name: Morning product walk
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday mornings"
       cron: null
       timezone: null
       event_source: null

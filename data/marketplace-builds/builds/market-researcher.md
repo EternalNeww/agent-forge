@@ -508,7 +508,8 @@ skills:
 routines:
   - name: Weekly marketing brief
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Monday at 8am in the user's timezone"
       cron: null
       timezone: null
       event_source: null
@@ -524,7 +525,8 @@ routines:
     timing: flexible
   - name: Monthly strategy read
     trigger:
-      type: manual
+      type: schedule
+      cadence: "The 1st of the month at 10am in the user's timezone"
       cron: null
       timezone: null
       event_source: null

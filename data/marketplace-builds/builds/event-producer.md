@@ -440,7 +440,8 @@ skills:
 routines:
   - name: Event countdown check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null

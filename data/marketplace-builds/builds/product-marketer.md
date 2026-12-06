@@ -471,7 +471,8 @@ skills:
 routines:
   - name: Principles review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Mondays at 9am in the user's timezone"
       cron: null
       timezone: null
       event_source: null

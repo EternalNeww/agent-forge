@@ -451,7 +451,8 @@ skills:
 routines:
   - name: Daily candidate batch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -464,7 +465,8 @@ routines:
     timing: flexible
   - name: Weekly sourcing recap
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday"
       cron: null
       timezone: null
       event_source: null

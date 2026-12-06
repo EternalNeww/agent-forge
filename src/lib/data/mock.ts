@@ -1,6 +1,4 @@
-import { createHash } from "crypto";
-import { flattenModels, flattenTools, parseBuild, renderBuild } from "@/lib/build-spec";
-import { demoBuilds } from "@/lib/data/demo-builds";
+import { agentFromCatalog, loadMarketplace } from "@/lib/data/marketplace";
 import type {
   Agent,
   AgentDraft,
@@ -19,58 +17,8 @@ const reports: { slug: string; reason: string; at: string }[] = [];
 const likeKeys = new Set<string>();
 const copyHits = new Map<string, number[]>();
 
-function copiesFor(stars: number, forks: number) {
-  return Math.round(stars * 1.8 + forks * 4);
-}
-
-for (const demo of demoBuilds) {
-  const copies = copiesFor(demo.stars, demo.forks);
-  const content = renderBuild(demo.source);
-  const parsed = parseBuild(content);
-  if (!parsed.file || parsed.errors.length) {
-    throw new Error(`${demo.source.slug}: ${parsed.errors.map((issue) => issue.message).join(" | ")}`);
-  }
-  const file = parsed.file;
-  store.push({
-    id: demo.id,
-    slug: file.slug,
-    name: file.name,
-    shortDescription: file.summary,
-    longDescription: file.agents.map((agent) => agent.instructions).join("\n\n"),
-    useCase: file.summary,
-    models: flattenModels(file),
-    tools: flattenTools(file),
-    configUrl: null,
-    authorId: demo.author.id,
-    author: demo.author,
-    tags: file.tags,
-    stars: demo.stars,
-    forks: demo.forks,
-    views: demo.views,
-    version: file.version,
-    parentId: demo.parentId,
-    parentSlug: null,
-    parentName: null,
-    createdAt: demo.createdAt,
-    updatedAt: demo.updatedAt,
-    copies,
-    likes: demo.stars,
-    content,
-    contentHash: createHash("sha256").update(content).digest("hex"),
-    license: file.license,
-    verified: file.score === 100,
-    suspicious: false,
-    build: file,
-  });
-  const now = Date.now();
-  for (let index = 0; index < copies; index += 1) {
-    const week = Math.max(1, Math.round(copies * 0.12));
-    const month = Math.max(week, Math.round(copies * 0.4));
-    let age = 50 * 86400000;
-    if (index < week) age = (index / week) * 6 * 86400000;
-    else if (index < month) age = 8 * 86400000 + ((index - week) / Math.max(1, month - week)) * 20 * 86400000;
-    copyEvents.push({ slug: file.slug, at: new Date(now - age).toISOString() });
-  }
+for (const item of loadMarketplace().items) {
+  store.push(agentFromCatalog(item));
 }
 
 function normalize(value: string) {
@@ -116,7 +64,13 @@ export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
 
   filtered.sort((a, b) => {
     if (sort === "recent") return b.updatedAt.localeCompare(a.updatedAt);
-    return b.likes - a.likes || b.copies - a.copies || a.name.localeCompare(b.name, "fr");
+    return (
+      b.likes - a.likes ||
+      b.copies - a.copies ||
+      b.build.score - a.build.score ||
+      b.updatedAt.localeCompare(a.updatedAt) ||
+      a.name.localeCompare(b.name, "fr")
+    );
   });
 
   return filtered.map(hydrate);
@@ -250,7 +204,15 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
       current.score += forks + likes;
       byAuthor.set(agent.author.username, current);
     }
-    return [...byAuthor.values()].sort((a, b) => b.score - a.score || a.username.localeCompare(b.username, "fr"));
+    return [...byAuthor.values()].sort((a, b) => {
+      const agentA = store.filter((item) => item.author.username === a.username);
+      const agentB = store.filter((item) => item.author.username === b.username);
+      const completeA = Math.max(0, ...agentA.map((item) => item.build.score));
+      const completeB = Math.max(0, ...agentB.map((item) => item.build.score));
+      const recentA = agentA.reduce((latest, item) => (item.updatedAt > latest ? item.updatedAt : latest), "");
+      const recentB = agentB.reduce((latest, item) => (item.updatedAt > latest ? item.updatedAt : latest), "");
+      return b.score - a.score || completeB - completeA || recentB.localeCompare(recentA) || a.username.localeCompare(b.username, "fr");
+    });
   }
 
   const ranked = store
@@ -265,8 +227,16 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
             ? forksInPeriod(agent.slug, period)
             : likesInPeriod(agent.slug, period),
     }))
-    .filter((item) => item.value > 0)
-    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "fr"));
+    .sort((a, b) => {
+      const agentA = store.find((item) => item.slug === a.slug);
+      const agentB = store.find((item) => item.slug === b.slug);
+      return (
+        b.value - a.value ||
+        (agentB?.build.score ?? 0) - (agentA?.build.score ?? 0) ||
+        (agentB?.updatedAt ?? "").localeCompare(agentA?.updatedAt ?? "") ||
+        a.name.localeCompare(b.name, "fr")
+      );
+    });
   return ranked;
 }
 

@@ -368,7 +368,8 @@ skills:
 routines:
   - name: Weekly ad review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every week on the user's chosen morning"
       cron: null
       timezone: null
       event_source: null
@@ -381,7 +382,8 @@ routines:
     timing: flexible
   - name: Daily spend check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Each weekday morning"
       cron: null
       timezone: null
       event_source: null

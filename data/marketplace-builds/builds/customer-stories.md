@@ -512,7 +512,8 @@ skills:
 routines:
   - name: Weekly proof roundup
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null
@@ -526,7 +527,8 @@ routines:
     timing: flexible
   - name: Monthly proof refresh
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a month"
       cron: null
       timezone: null
       event_source: null

@@ -494,7 +494,8 @@ skills:
 routines:
   - name: Morning prep
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays 7am"
       cron: null
       timezone: null
       event_source: null
@@ -505,7 +506,8 @@ routines:
     timing: flexible
   - name: Confirm notes
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Hourly on weekdays"
       cron: null
       timezone: null
       event_source: null
@@ -518,7 +520,8 @@ routines:
     timing: flexible
   - name: Evening wrap-up
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays 5:45pm"
       cron: null
       timezone: null
       event_source: null
@@ -529,7 +532,8 @@ routines:
     timing: flexible
   - name: Daily follow-through
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays 7:50am"
       cron: null
       timezone: null
       event_source: null
@@ -542,7 +546,8 @@ routines:
     timing: flexible
   - name: Daily account watch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays 8:56am"
       cron: null
       timezone: null
       event_source: null
@@ -555,7 +560,8 @@ routines:
     timing: flexible
   - name: Daily prospect follow-up
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays 9:40am"
       cron: null
       timezone: null
       event_source: null
@@ -568,7 +574,8 @@ routines:
     timing: flexible
   - name: Weekly pipeline review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Mondays 9am"
       cron: null
       timezone: null
       event_source: null
@@ -579,7 +586,8 @@ routines:
     timing: flexible
   - name: Monday impact read
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Mondays 9:20am"
       cron: null
       timezone: null
       event_source: null
@@ -592,7 +600,8 @@ routines:
     timing: flexible
   - name: Launch heads-ups
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays 10:10am and 3:10pm"
       cron: null
       timezone: null
       event_source: null
@@ -605,7 +614,8 @@ routines:
     timing: flexible
   - name: Friday writing review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Fridays 3:30pm"
       cron: null
       timezone: null
       event_source: null

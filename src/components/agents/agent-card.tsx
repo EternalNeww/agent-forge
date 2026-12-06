@@ -25,15 +25,21 @@ export function AgentCard({ agent }: { agent: Agent; interactive?: boolean }) {
           {agent.author.username}
         </span>
         <span className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-hint text-ink">
-          <span>
-            {formatCount(agent.copies)} <span className="text-[var(--ink-tertiary)]">copies</span>
-          </span>
-          <span>
-            {formatCount(agent.forks)} <span className="text-[var(--ink-tertiary)]">forks</span>
-          </span>
-          <span>
-            {formatCount(agent.likes)} <span className="text-[var(--ink-tertiary)]">aime</span>
-          </span>
+          {agent.copies + agent.forks + agent.likes === 0 ? (
+            <span className="text-[var(--ink-tertiary)]">Nouveau</span>
+          ) : (
+            <>
+              <span>
+                {formatCount(agent.copies)} <span className="text-[var(--ink-tertiary)]">copies</span>
+              </span>
+              <span>
+                {formatCount(agent.forks)} <span className="text-[var(--ink-tertiary)]">forks</span>
+              </span>
+              <span>
+                {formatCount(agent.likes)} <span className="text-[var(--ink-tertiary)]">aime</span>
+              </span>
+            </>
+          )}
         </span>
       </div>
     </Link>

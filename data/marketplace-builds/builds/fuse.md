@@ -493,7 +493,8 @@ skills:
 routines:
   - name: Daily spend and performance check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -506,7 +507,8 @@ routines:
     timing: flexible
   - name: Midday burn check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday around midday"
       cron: null
       timezone: null
       event_source: null
@@ -519,7 +521,8 @@ routines:
     timing: flexible
   - name: Weekly budget pace check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null

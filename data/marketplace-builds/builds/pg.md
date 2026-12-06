@@ -422,7 +422,8 @@ skills:
 routines:
   - name: Weekday draft batch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -435,7 +436,8 @@ routines:
     timing: flexible
   - name: Friday prospecting recap
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday"
       cron: null
       timezone: null
       event_source: null
@@ -448,7 +450,8 @@ routines:
     timing: flexible
   - name: Monday list top-up
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday"
       cron: null
       timezone: null
       event_source: null

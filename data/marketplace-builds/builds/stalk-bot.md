@@ -803,7 +803,8 @@ skills:
 routines:
   - name: Competitor pulse
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Monday"
       cron: null
       timezone: null
       event_source: null
@@ -818,7 +819,8 @@ routines:
     timing: flexible
   - name: Weekly deep dive
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Friday 10am"
       cron: null
       timezone: null
       event_source: null
@@ -832,7 +834,8 @@ routines:
     timing: flexible
   - name: Competitor churn watch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays at 10am in the user's timezone"
       cron: null
       timezone: null
       event_source: null

@@ -110,6 +110,7 @@ export function draftFromForm(values: AgentFormValues): AgentDraft {
       routines: [],
       links: [],
       integrationsNone: false,
+      partial: false,
       score: 0,
       checklist: [],
     },

@@ -10,6 +10,10 @@ export function formatCount(value: number) {
   return new Intl.NumberFormat("fr-FR").format(value);
 }
 
+export function formatEngagement(value: number) {
+  return value > 0 ? formatCount(value) : "Nouveau";
+}
+
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",

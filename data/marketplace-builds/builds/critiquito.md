@@ -312,7 +312,8 @@ skills:
 routines:
   - name: Weekly open fixes
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every week"
       cron: null
       timezone: null
       event_source: null

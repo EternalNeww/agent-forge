@@ -561,7 +561,8 @@ skills:
 routines:
   - name: Weekly account signals
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null
@@ -574,7 +575,8 @@ routines:
     timing: flexible
   - name: Weekday call prep
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -587,7 +589,8 @@ routines:
     timing: flexible
   - name: Friday open threads review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday morning"
       cron: null
       timezone: null
       event_source: null

@@ -245,7 +245,8 @@ skills:
 routines:
   - name: Weekday family digest
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -258,7 +259,8 @@ routines:
     timing: flexible
   - name: Afternoon pickup check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday afternoon"
       cron: null
       timezone: null
       event_source: null
@@ -271,7 +273,8 @@ routines:
     timing: flexible
   - name: Kitchen table newspaper
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -284,7 +287,8 @@ routines:
     timing: flexible
   - name: Weekend preview
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday evening"
       cron: null
       timezone: null
       event_source: null
@@ -297,7 +301,8 @@ routines:
     timing: flexible
   - name: Monthly parent note
     trigger:
-      type: manual
+      type: schedule
+      cadence: "On the first of each month"
       cron: null
       timezone: null
       event_source: null

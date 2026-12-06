@@ -133,7 +133,7 @@ export const demoBuilds: DemoBuild[] = [
       routines: [
         {
           name: "Veille du lundi",
-          trigger: { type: "schedule", cron: "0 9 * * 1", timezone: "Europe/Paris", eventSource: null, filter: null },
+          trigger: { type: "schedule", cron: "0 9 * * 1", cadence: null, timezone: "Europe/Paris", eventSource: null, filter: null },
           prompt:
             "Prépare la note de veille de la semaine. Sujets : ce qui a changé depuis lundi dernier dans les sources déjà citées. Applique le skill note-sourcee. N'envoie rien, rends la note dans le chat.",
           deliversTo: "chat",
@@ -722,7 +722,7 @@ export const demoBuilds: DemoBuild[] = [
       routines: [
         {
           name: "Digest du matin",
-          trigger: { type: "schedule", cron: "0 8 * * *", timezone: "Europe/Paris", eventSource: null, filter: "hors newsletters" },
+          trigger: { type: "schedule", cron: "0 8 * * *", cadence: null, timezone: "Europe/Paris", eventSource: null, filter: "hors newsletters" },
           prompt:
             "Lis les sujets des dernières 24 heures. Garde uniquement les messages qui posent une question ou donnent une date. Ignore les newsletters. Une ligne par fil : expéditeur, demande, échéance. Ne réponds à personne.",
           deliversTo: "chat",

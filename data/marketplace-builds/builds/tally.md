@@ -365,7 +365,8 @@ skills:
 routines:
   - name: Reporting ask watch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Through the working day"
       cron: null
       timezone: null
       event_source: null
@@ -378,7 +379,8 @@ routines:
     timing: flexible
   - name: Weekly paid media report
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a week"
       cron: null
       timezone: null
       event_source: null
@@ -391,7 +393,8 @@ routines:
     timing: flexible
   - name: Monthly paid media report
     trigger:
-      type: manual
+      type: schedule
+      cadence: "On the first business day of the month"
       cron: null
       timezone: null
       event_source: null

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { site } from "@/config/site";
 import { leaderboard } from "@/lib/data";
 import type { AgentRank, Board, Period, ProfileRank } from "@/lib/data/types";
-import { formatCount } from "@/lib/format";
+import { formatEngagement } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +76,7 @@ export default async function ClassementPage({
               <Link href={link} className="mt-4 block text-title-md">
                 {name}
               </Link>
-              <p className="mt-2 font-mono text-hint">{formatCount(value)}</p>
+              <p className="mt-2 font-mono text-hint">{formatEngagement(value)}</p>
             </li>
           );
         })}
@@ -93,7 +93,7 @@ export default async function ClassementPage({
                 <span className="mr-3 font-mono text-hint text-[var(--ink-tertiary)]">{index + 4}</span>
                 {isProfile ? profile.username : agent.name}
               </Link>
-              <span className="font-mono text-hint">{formatCount(isProfile ? profile.score : agent.value)}</span>
+              <span className="font-mono text-hint">{formatEngagement(isProfile ? profile.score : agent.value)}</span>
             </li>
           );
         })}

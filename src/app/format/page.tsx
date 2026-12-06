@@ -22,7 +22,7 @@ export default function FormatPage() {
           </p>
           <p>
             Deux listes sont optionnelles. <span className="font-mono text-ink">skills</span> : name, description (quand l&apos;utiliser), content (le SKILL.md entier), helper_files, used_by.
-            <span className="font-mono text-ink"> routines</span> : name, trigger (schedule, event, webhook ou manual, avec cron et timezone), prompt entier, delivers_to, agent, timing.
+            <span className="font-mono text-ink"> routines</span> : name, trigger (schedule, event, webhook ou manual). Un horaire a un cron, ou une cadence en texte (« Every Friday ») sans cron. Puis timezone, prompt entier, delivers_to, agent, timing.
             Un fichier sans aucune des deux reste valide. <span className="font-mono text-ink">agent-forge/v1</span> est encore accepté.
           </p>
           <p>Les secrets sont refusés. On écrit le nom de la variable, jamais sa valeur.</p>

@@ -270,7 +270,8 @@ skills:
 routines:
   - name: Weekly Company & Grok Bot Improvement Review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekly Company & Grok Bot Improvement Review"
       cron: null
       timezone: null
       event_source: null
@@ -281,7 +282,8 @@ routines:
     timing: flexible
   - name: Monthly Bot Portfolio Strategy Review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Monthly Bot Portfolio Strategy Review"
       cron: null
       timezone: null
       event_source: null
@@ -292,7 +294,8 @@ routines:
     timing: flexible
   - name: Quarterly Company & AI Operating Model Review
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Quarterly Company & AI Operating Model Review"
       cron: null
       timezone: null
       event_source: null

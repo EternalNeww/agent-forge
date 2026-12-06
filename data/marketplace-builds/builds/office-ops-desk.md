@@ -382,7 +382,8 @@ skills:
 routines:
   - name: Daily shipment status
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -395,7 +396,8 @@ routines:
     timing: flexible
   - name: Weekly facilities digest
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null
@@ -408,7 +410,8 @@ routines:
     timing: flexible
   - name: Team celebrations reminder
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Friday morning"
       cron: null
       timezone: null
       event_source: null

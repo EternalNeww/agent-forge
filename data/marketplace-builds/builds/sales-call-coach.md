@@ -404,7 +404,8 @@ skills:
 routines:
   - name: Weekly coaching recap
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Once a week"
       cron: null
       timezone: null
       event_source: null
@@ -417,7 +418,8 @@ routines:
     timing: flexible
   - name: Objection drill
     trigger:
-      type: manual
+      type: schedule
+      cadence: "On the mornings you pick"
       cron: null
       timezone: null
       event_source: null

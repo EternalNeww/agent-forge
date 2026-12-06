@@ -1,6 +1,6 @@
 import { and, arrayContains, eq, gte, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { BUILD_FORMAT, parseBuild, type BuildFile } from "@/lib/build-spec";
+import { BUILD_FORMAT, isPartialBuild, parseBuild, type BuildFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
 import { agentLinks, agents, copyEvents, likes, reports, users } from "@/lib/db/schema";
 import type {
@@ -28,9 +28,9 @@ function emptySchedule(): BuildFile["schedule"] {
 function buildFromRow(row: typeof agents.$inferSelect, links: string[]): BuildFile {
   if ((!row.agentsSpec || row.agentsSpec.length === 0) && row.content.includes("agent-forge/v1")) {
     const parsed = parseBuild(row.content);
-    if (parsed.file) return { ...parsed.file, links: links.length ? links : parsed.file.links };
+    if (parsed.file) return finishBuild({ ...parsed.file, links: links.length ? links : parsed.file.links });
   }
-  return {
+  return finishBuild({
     format: BUILD_FORMAT,
     slug: row.slug,
     name: row.name,
@@ -50,9 +50,15 @@ function buildFromRow(row: typeof agents.$inferSelect, links: string[]): BuildFi
     routines: row.routines ?? [],
     links,
     integrationsNone: false,
+    partial: false,
     score: row.completenessScore,
     checklist: [],
-  };
+  });
+}
+
+function finishBuild(file: BuildFile): BuildFile {
+  const partial = isPartialBuild(file);
+  return { ...file, partial, score: partial ? Math.min(file.score, 80) : file.score };
 }
 
 function rowToAgent(
@@ -162,7 +168,14 @@ export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
   );
   mapped.sort((a, b) => {
     if (query.sort === "recent") return b.updatedAt.localeCompare(a.updatedAt);
-    return b.likes - a.likes || b.copies - a.copies || a.name.localeCompare(b.name, "fr");
+    return (
+      b.likes - a.likes ||
+      b.copies - a.copies ||
+      b.forks - a.forks ||
+      b.build.score - a.build.score ||
+      b.updatedAt.localeCompare(a.updatedAt) ||
+      a.name.localeCompare(b.name, "fr")
+    );
   });
   return mapped;
 }
@@ -338,6 +351,8 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
       likes: agents.likesCount,
       id: agents.id,
       createdAt: agents.createdAt,
+      completeness: agents.completenessScore,
+      updatedAt: agents.updatedAt,
     })
     .from(agents)
     .innerJoin(users, eq(agents.authorId, users.id));
@@ -396,7 +411,15 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
     }
     return [...byAuthor.values()]
       .filter((item) => !start || item.score > 0 || item.agents > 0)
-      .sort((a, b) => b.score - a.score || a.username.localeCompare(b.username, "fr"));
+      .sort((a, b) => {
+        const rowsA = scored.filter((row) => row.username === a.username);
+        const rowsB = scored.filter((row) => row.username === b.username);
+        const completeA = Math.max(0, ...rowsA.map((row) => row.completeness));
+        const completeB = Math.max(0, ...rowsB.map((row) => row.completeness));
+        const recentA = rowsA.reduce((latest, row) => (row.updatedAt > latest ? row.updatedAt : latest), new Date(0));
+        const recentB = rowsB.reduce((latest, row) => (row.updatedAt > latest ? row.updatedAt : latest), new Date(0));
+        return b.score - a.score || completeB - completeA || recentB.getTime() - recentA.getTime() || a.username.localeCompare(b.username, "fr");
+      });
   }
 
   return scored
@@ -405,9 +428,16 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
       name: row.name,
       author: row.username,
       value: board === "copies" ? row.copiesValue : board === "forks" ? row.forksValue : row.likesValue,
+      completeness: row.completeness,
+      updatedAt: row.updatedAt.toISOString(),
     }))
-    .filter((item) => item.value > 0)
-    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "fr"));
+    .sort(
+      (a, b) =>
+        b.value - a.value ||
+        b.completeness - a.completeness ||
+        b.updatedAt.localeCompare(a.updatedAt) ||
+        a.name.localeCompare(b.name, "fr"),
+    );
 }
 
 export async function profileByUsername(username: string) {

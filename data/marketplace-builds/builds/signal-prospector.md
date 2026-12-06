@@ -380,7 +380,8 @@ skills:
 routines:
   - name: Monday signal digest
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every Monday morning"
       cron: null
       timezone: null
       event_source: null

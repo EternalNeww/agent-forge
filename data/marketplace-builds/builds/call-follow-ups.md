@@ -450,7 +450,8 @@ skills:
 routines:
   - name: New call watch
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Every 30 minutes on weekdays"
       cron: null
       timezone: null
       event_source: null

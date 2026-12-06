@@ -178,7 +178,8 @@ skills: []
 routines:
   - name: Exec interview-prep reminder
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekdays"
       cron: null
       timezone: null
       event_source: null
@@ -189,7 +190,8 @@ routines:
     timing: flexible
   - name: Exec conference-room rundown (2 business days ahead)
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday afternoon"
       cron: null
       timezone: null
       event_source: null
@@ -200,7 +202,8 @@ routines:
     timing: flexible
   - name: Exec same-day conference-room check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Weekday morning"
       cron: null
       timezone: null
       event_source: null
@@ -211,7 +214,8 @@ routines:
     timing: flexible
   - name: Weekly leadership-outreach check
     trigger:
-      type: manual
+      type: schedule
+      cadence: "Friday"
       cron: null
       timezone: null
       event_source: null
