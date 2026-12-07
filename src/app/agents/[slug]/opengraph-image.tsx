@@ -12,9 +12,14 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     return renderOgImage({ title: "Agent introuvable" });
   }
   const author = `@${agent.author.username}`;
+  const stats: string[] = [];
+  if (agent.copies > 0) stats.push(`${agent.copies} copies`);
+  if (agent.forks > 0) stats.push(`${agent.forks} forks`);
+  if (agent.likes > 0) stats.push(`${agent.likes} likes`);
+  const meta = stats.length > 0 ? `${author} · ${stats.join(" · ")}` : author;
   return renderOgImage({
     title: agent.name,
     subtitle: truncateOg(agent.shortDescription, 120),
-    meta: `${author} · ${agent.copies} copies · ${agent.forks} forks · ${agent.likes} likes`,
+    meta,
   });
 }

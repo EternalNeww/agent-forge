@@ -10,15 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/confidentialite",
 });
 
-function contactLine() {
-  const email = legalPublisher.email.trim();
-  if (email) return <>par courriel à <a href={`mailto:${email}`} className="text-ink underline-offset-4 hover:underline">{email}</a></>;
-  return <>via le courriel de contact publié dans les{" "}
-    <Link href="/mentions-legales" className="text-ink underline-offset-4 hover:underline">
-      mentions légales
-    </Link>{" "}
-    dès qu&apos;il est renseigné</>;
-}
+const contactEmail = legalPublisher.email.trim();
 
 export default function ConfidentialitePage() {
   return (
@@ -31,7 +23,23 @@ export default function ConfidentialitePage() {
 
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-semibold text-ink">Responsable du traitement</h2>
-        <p>L&apos;éditeur du site, identifié dans les mentions légales lorsque ses coordonnées sont renseignées.</p>
+        <p>
+          L&apos;éditeur du site, une personne physique agissant à titre non professionnel (voir{" "}
+          <Link href="/mentions-legales" className="text-ink underline-offset-4 hover:underline">
+            mentions légales
+          </Link>
+          ).
+          {contactEmail ? (
+            <>
+              {" "}
+              Pour exercer vos droits :{" "}
+              <a href={`mailto:${contactEmail}`} className="text-ink underline-offset-4 hover:underline">
+                {contactEmail}
+              </a>
+              .
+            </>
+          ) : null}
+        </p>
       </section>
 
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -108,8 +116,18 @@ export default function ConfidentialitePage() {
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-semibold text-ink">Vos droits (RGPD)</h2>
         <p>
-          Accès, rectification, effacement, limitation, opposition et portabilité lorsque applicable. Pour exercer vos droits,
-          contactez-nous {contactLine()}. Vous pouvez aussi introduire une réclamation auprès de la{" "}
+          Accès, rectification, effacement, limitation, opposition et portabilité lorsque applicable.
+          {contactEmail ? (
+            <>
+              {" "}
+              Contact :{" "}
+              <a href={`mailto:${contactEmail}`} className="text-ink underline-offset-4 hover:underline">
+                {contactEmail}
+              </a>
+              .
+            </>
+          ) : null}{" "}
+          Vous pouvez aussi introduire une réclamation auprès de la{" "}
           <a
             href="https://www.cnil.fr/"
             className="text-ink underline-offset-4 hover:underline"

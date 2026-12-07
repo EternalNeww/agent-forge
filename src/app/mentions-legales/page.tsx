@@ -10,16 +10,16 @@ export const metadata: Metadata = pageMetadata({
   path: "/mentions-legales",
 });
 
-const publisherFields: { key: keyof typeof legalPublisher; label: string }[] = [
-  { key: "name", label: "Nom" },
+const companyFields: { key: keyof typeof legalPublisher.company; label: string }[] = [
+  { key: "name", label: "Nom ou raison sociale" },
   { key: "status", label: "Statut" },
   { key: "address", label: "Adresse" },
-  { key: "email", label: "Courriel" },
   { key: "siret", label: "SIRET" },
 ];
 
 export default function MentionsLegalesPage() {
-  const filled = publisherFields.filter(({ key }) => legalPublisher[key].trim().length > 0);
+  const email = legalPublisher.email.trim();
+  const filledCompany = companyFields.filter(({ key }) => legalPublisher.company[key].trim().length > 0);
 
   return (
     <main className="mx-auto w-full max-w-[720px] px-5 py-12 sm:px-8">
@@ -33,18 +33,31 @@ export default function MentionsLegalesPage() {
 
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-semibold text-ink">Éditeur du site</h2>
-        {filled.length === 0 ? (
-          <p>Les coordonnées de l&apos;éditeur seront publiées ici lorsqu&apos;elles seront renseignées.</p>
+        {legalPublisher.mode === "particulier" ? (
+          <p>
+            {site.name} est publié par une personne physique agissant à titre non professionnel, qui a choisi de
+            demeurer dans l&apos;anonymat conformément à l&apos;article 6, III, 2° de la loi n° 2004-575 du 21 juin 2004
+            pour la confiance dans l&apos;économie numérique (LCEN). Ses coordonnées d&apos;identification sont communiquées à
+            l&apos;hébergeur et peuvent être transmises aux autorités compétentes sur réquisition.
+          </p>
         ) : (
           <dl className="space-y-2">
-            {filled.map(({ key, label }) => (
+            {filledCompany.map(({ key, label }) => (
               <div key={key}>
                 <dt className="font-medium text-ink">{label}</dt>
-                <dd>{legalPublisher[key]}</dd>
+                <dd>{legalPublisher.company[key]}</dd>
               </div>
             ))}
           </dl>
         )}
+        {email ? (
+          <p>
+            Contact :{" "}
+            <a href={`mailto:${email}`} className="text-ink underline-offset-4 hover:underline">
+              {email}
+            </a>
+          </p>
+        ) : null}
       </section>
 
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -63,21 +76,16 @@ export default function MentionsLegalesPage() {
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-semibold text-ink">Propriété intellectuelle</h2>
         <p>
-          Les fiches d&apos;agents publiées sur {site.name} restent la propriété de leurs auteurs, sous la licence
-          indiquée sur chaque fiche le cas échéant. La structure du site, sa marque et ses textes d&apos;interface sont
-          protégés par le droit d&apos;auteur.
+          Les fiches publiées par les utilisateurs restent la propriété de leurs auteurs. Le nom {site.name} et
+          l&apos;interface du site sont protégés par le droit d&apos;auteur.
         </p>
       </section>
 
       <section className="mt-10 space-y-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-        <h2 className="text-base font-semibold text-ink">Contact</h2>
+        <h2 className="text-base font-semibold text-ink">Responsabilité</h2>
         <p>
-          Pour toute question relative au site, utilisez le courriel de contact de l&apos;éditeur lorsqu&apos;il est
-          indiqué ci-dessus, ou la page{" "}
-          <Link href="/confidentialite" className="text-ink underline-offset-4 hover:underline">
-            Confidentialité
-          </Link>{" "}
-          pour exercer vos droits sur vos données.
+          L&apos;éditeur ne contrôle pas le contenu des fiches publiées par les tiers et ne peut être tenu responsable de
+          leur exactitude ou de leur usage. Les signalements sont examinés dans la mesure du possible.
         </p>
       </section>
     </main>

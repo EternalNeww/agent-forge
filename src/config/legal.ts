@@ -1,10 +1,15 @@
-/** Champs éditeur : ne renseigner que ce qui est connu. Les valeurs vides ne s’affichent pas. */
+export type LegalPublisherMode = "particulier" | "entreprise";
+
 export const legalPublisher = {
-  name: "",
-  status: "",
-  address: "",
-  email: "",
-  siret: "",
+  mode: "particulier" as LegalPublisherMode,
+  email: "tradylist@gmail.com",
+  /** Renseigner en mode « entreprise » ; les champs vides ne s’affichent pas. */
+  company: {
+    name: "",
+    status: "",
+    address: "",
+    siret: "",
+  },
 };
 
 export const legalHost = {
