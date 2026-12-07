@@ -1,4 +1,5 @@
 import { site } from "@/config/site";
+import { BUILD_FORMAT } from "@/lib/build-spec";
 import type { Agent } from "@/lib/data/types";
 
 function origin() {
@@ -22,11 +23,11 @@ export function installMessage(slug: string) {
 }
 
 export function publishMessage() {
-  return `Prépare ma fiche agent-forge : ${publishDocUrl()}`;
+  return `Prépare ma fiche AgenticsFoundry : ${publishDocUrl()}`;
 }
 
 export function installDocument(agent: Pick<Agent, "name" | "slug" | "content">) {
-  return `You are installing the agent-forge build ${agent.name} (${agent.slug}).
+  return `You are installing the AgenticsFoundry build ${agent.name} (${agent.slug}).
 
 Follow these steps:
 1. Create the agents with these prompts.
@@ -36,7 +37,7 @@ Follow these steps:
 5. Wire the connections and the workflow.
 6. Run the example to verify.
 
-The full AGENT.md (agent-forge/v1.1) follows.
+The full AGENT.md (${BUILD_FORMAT}) follows.
 
 ${agent.content.trim()}
 `;
@@ -58,9 +59,9 @@ export function installJson(agent: Agent) {
 export function publishDocument() {
   const schema = `${origin()}/format/schema.json`;
   const publishPage = `${origin()}/publish`;
-  return `You are preparing an agent-forge build file for the person who asked you.
+  return `You are preparing an AgenticsFoundry build file for the person who asked you.
 
-Read ${schema} and produce one AGENT.md, format agent-forge/v1.1. Reply with the file only, starting with ---.
+Read ${schema} and produce one AGENT.md, format ${BUILD_FORMAT}. Reply with the file only, starting with ---.
 
 Inspect THIS session. Do not invent. If you cannot see something, write "À COMPLÉTER :" and ask one question after the file. Never write a secret value. Environment variables are names only.
 
@@ -74,7 +75,7 @@ Export everything you actually have:
 - triggers: schedule or manual.
 - setup: prerequisites, steps, env names, accounts, cost, test, limits.
 - example_run: one real input and the output you produce.
-- links: slugs of other agent-forge builds, or [].
+- links: slugs of other AgenticsFoundry builds, or [].
 
 Validate the file against ${schema} before you finish. Then tell the person to paste it on ${publishPage}.
 `;

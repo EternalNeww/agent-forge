@@ -1,4 +1,4 @@
-# Mettre Agent-Forge en ligne
+# Mettre AgenticsFoundry en ligne
 
 Le nom du site se change à un seul endroit : `name` dans `src/config/site.ts`.
 

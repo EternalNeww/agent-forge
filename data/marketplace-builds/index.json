@@ -1,5 +1,5 @@
 {
-  "format": "agent-forge/v1.1",
+  "format": "agenticsfoundry/v1.1",
   "count": 47,
   "path": "data/marketplace-builds/builds/<slug>.md",
   "authors_path": "data/marketplace-builds/authors.json",

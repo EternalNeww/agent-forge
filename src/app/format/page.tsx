@@ -3,17 +3,18 @@ import Link from "next/link";
 import { ShareBuildButton } from "@/components/share-build-button";
 import { site } from "@/config/site";
 import { agentTemplate } from "@/lib/agent-file";
+import { BUILD_FORMAT, LEGACY_FORMAT_VERSIONS } from "@/lib/build-spec";
 
 export const metadata: Metadata = {
   title: "Format AGENT.md",
-  description: `Le fichier agent-forge/v1 pour publier un build sur ${site.name}.`,
+  description: `Le format ${BUILD_FORMAT} pour publier un build sur ${site.name}.`,
 };
 
 export default function FormatPage() {
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-10 lg:px-12">
       <div className="lg:col-span-5">
-        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">format agent-forge/v1.1</p>
+        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">format {BUILD_FORMAT}</p>
         <h1 className="mt-3 text-[clamp(40px,5vw,64px)] leading-[0.95] font-semibold tracking-[-0.045em] text-ink">AGENT.md</h1>
         <div className="mt-6 space-y-4 text-body text-[var(--ink-secondary)]">
           <p>
@@ -23,7 +24,8 @@ export default function FormatPage() {
           <p>
             Deux listes sont optionnelles. <span className="font-mono text-ink">skills</span> : name, description (quand l&apos;utiliser), content (le SKILL.md entier), helper_files, used_by.
             <span className="font-mono text-ink"> routines</span> : name, trigger (schedule, event, webhook ou manual). Un horaire a un cron, ou une cadence en texte (« Every Friday ») sans cron. Puis timezone, prompt entier, delivers_to, agent, timing.
-            Un fichier sans aucune des deux reste valide. <span className="font-mono text-ink">agent-forge/v1</span> est encore accepté.
+            Un fichier sans aucune des deux reste valide. Les identifiants{" "}
+            <span className="font-mono text-ink">{LEGACY_FORMAT_VERSIONS.join(", ")}</span> restent acceptés.
           </p>
           <p>Les secrets sont refusés. On écrit le nom de la variable, jamais sa valeur.</p>
           <p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AgentCard } from "@/components/agents/agent-card";
 import { AgentFilterSidebar, AgentSearch } from "@/components/agents/agent-filters";
 import { FocusSearch } from "@/components/search-hotkey";
+import { site } from "@/config/site";
 import { listAgents, listTags } from "@/lib/data";
 import type { AgentSort } from "@/lib/data/types";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Catalogue",
-  description: "Recherchez et filtrez les builds d'agents partagés sur Agent-Forge.",
+  description: `Recherchez et filtrez les builds d'agents partagés sur ${site.name}.`,
 };
 
 function readSort(value: string | undefined): AgentSort {

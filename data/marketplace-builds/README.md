@@ -1,21 +1,20 @@
 # 47 builds Grok Bot (données pour le seed)
 
-Ces fichiers remplacent, côté données, la moitié des fiches publiques du Bot Marketplace. Ils n’ont **pas** encore été branchés au seed : `src/lib/db/seed.ts` charge toujours `demoBuilds` dans `src/lib/data/demo-builds.ts`. Ne pas supprimer les seeds existants ici. Un agent code peut les relier.
+Ces fiches alimentent le catalogue via `npm run db:seed` : `src/lib/db/seed.ts` lit `index.json` et `builds/<slug>.md` (en plus des démos si configuré).
 
 ## Fichiers
 
 - `authors.json` — 27 auteurs. `name` et `username` sont le nom et le handle réels. `githubId` vaut `marketplace:<username>` (pas un vrai id GitHub, pour ne pas en inventer). `id` est un UUID v5 stable. `avatarUrl` pointe vers l’image publique du créateur.
 - `index.json` — les 47 builds, le top 10, l’auteur, le score de validation (tous à 100, 0 erreur), le chemin du fichier.
-- `builds/<slug>.md` — un `AGENT.md` format `agent-forge/v1.1` par build. `parseBuild()` / `reviewAgentFile()` du repo les acceptent tous.
+- `builds/<slug>.md` — un `AGENT.md` format `agenticsfoundry/v1.1` par build. `parseBuild()` / `reviewAgentFile()` du repo les acceptent tous (y compris les anciens identifiants `agent-forge/v1` et `agent-forge/v1.1`).
 
-## Brancher le seed
+## Seed
 
 Pour chaque entrée de `index.json` :
 
 1. Upsert l’auteur depuis `authors.json` (`users.githubId` unique).
 2. Lire `builds/<slug>.md`, le passer à `parseBuild` (comme le seed le fait déjà via `renderBuild` + `parseBuild`).
 3. Insérer / mettre à jour l’agent avec `authorId`, `content` = le fichier brut, et les champs déjà remplis par le seed actuel (`skills`, `routines`, `setup`, etc.).
-4. Laisser les 12 demos en place, ou les retirer seulement si le produit le demande. Ces 47 slugs ne collisionnent pas avec les slugs demo.
 
 Compteurs copies / likes / vues : non fournis (mettre 0, ou une politique plus tard). Ne pas inventer d’engagement.
 

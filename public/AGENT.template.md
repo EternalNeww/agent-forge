@@ -1,5 +1,5 @@
 ---
-format: agent-forge/v1
+format: agenticsfoundry/v1
 slug: mon-build
 tags:
   - exemple

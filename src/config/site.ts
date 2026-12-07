@@ -1,6 +1,6 @@
 export const site = {
-  name: "Agent-Forge",
+  name: "AgenticsFoundry",
   tagline: "Le catalogue pour découvrir, publier et forker des builds d'agents.",
-  domain: "agent-forge.example",
+  domain: "agenticsfoundry.example",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3020",
 };

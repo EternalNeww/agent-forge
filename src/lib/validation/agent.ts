@@ -91,7 +91,7 @@ export function draftFromForm(values: AgentFormValues): AgentDraft {
     verified: false,
     suspicious: false,
     build: {
-      format: "agent-forge/v1",
+      format: "agenticsfoundry/v1",
       slug: values.slug,
       name: values.name,
       summary: values.shortDescription,

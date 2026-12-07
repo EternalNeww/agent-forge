@@ -45,7 +45,7 @@ function setup(partial: Partial<BuildSource["setup"]> & Pick<BuildSource["setup"
     steps: partial.steps,
     env: partial.env ?? [],
     accounts: partial.accounts ?? [],
-    cost: partial.cost ?? "Le coût suit le modèle et les outils branchés. Rien n'est exécuté sur Agent-Forge.",
+    cost: partial.cost ?? "Le coût suit le modèle et les outils branchés. Rien n'est exécuté sur AgenticsFoundry.",
     test: partial.test,
     limits: partial.limits ?? "N'invente pas de source. N'envoie rien vers l'extérieur sans que la personne le demande.",
   };
@@ -257,7 +257,7 @@ export const demoBuilds: DemoBuild[] = [
         ],
         env: ["OUTSTAND_API_KEY"],
         accounts: ["Cursor", "Outstand", "X", "LinkedIn", "Threads"],
-        cost: "Trois appels modèle par post, plus le forfait Outstand. Pas d'exécution sur Agent-Forge.",
+        cost: "Trois appels modèle par post, plus le forfait Outstand. Pas d'exécution sur AgenticsFoundry.",
         test: "Lancez un sujet déjà documenté. Vous devez voir la note, trois brouillons, puis soit un refus motivé, soit un appel Outstand. Aucune clé ne doit apparaître dans le fichier.",
         limits: "Ne publie pas si la relecture échoue. Ne stocke pas la clé dans AGENT.md. Ne poste pas plus de trois fois par semaine.",
       }),

@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
   weight: "variable",
 });
 
-const themeScript = `try{var t=localStorage.getItem("agent-forge-theme");document.documentElement.classList.toggle("dark",t!=="light");}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("agenticsfoundry-theme")||localStorage.getItem("agent-forge-theme");document.documentElement.classList.toggle("dark",t!=="light");}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

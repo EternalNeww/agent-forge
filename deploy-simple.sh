@@ -1,5 +1,5 @@
 #!/bin/bash
-# Agent-Forge — Déploiement simple pour VPS Hostinger
+# AgenticsFoundry — Déploiement simple pour VPS Hostinger
 # À lancer après : ssh tradylist
 # Puis : sudo -i (si besoin de root pour Nginx)
 
@@ -18,7 +18,7 @@ if [ -d ".git" ]; then
   git pull
 else
   echo "=== Clonage du repo ==="
-  git clone https://github.com/EternalNeww/agent-forge.git .
+  git clone https://github.com/EternalNeww/agenticsfoundry.git .
 fi
 
 echo "=== Vérification de Node.js ==="

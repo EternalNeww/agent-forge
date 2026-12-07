@@ -20,7 +20,7 @@ export function ThemeToggle() {
   function toggle() {
     document.documentElement.classList.toggle("dark");
     localStorage.setItem(
-      "agent-forge-theme",
+      "agenticsfoundry-theme",
       document.documentElement.classList.contains("dark") ? "dark" : "light",
     );
   }

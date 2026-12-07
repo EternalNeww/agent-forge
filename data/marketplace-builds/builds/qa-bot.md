@@ -1,5 +1,5 @@
 ---
-format: agent-forge/v1.1
+format: agenticsfoundry/v1.1
 slug: qa-bot
 tags:
   - engineering
@@ -104,7 +104,7 @@ setup:
     - Vercel
   cost: >-
     Le coût suit le modèle Grok Bot et les apps connectées. Rien n'est exécuté sur
-    Agent-Forge.
+    AgenticsFoundry.
   test: >-
     Demander au bot de se présenter et de lister les comptes à brancher, sans rien
     envoyer. La réponse doit citer les connecteurs déclarés, s'appuyer sur les notes

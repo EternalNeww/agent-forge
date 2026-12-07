@@ -1,6 +1,6 @@
 import { and, arrayContains, eq, gte, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { BUILD_FORMAT, isPartialBuild, parseBuild, type BuildFile } from "@/lib/build-spec";
+import { acceptsBuildFormat, BUILD_FORMAT, isPartialBuild, parseBuild, type BuildFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
 import { agentLinks, agents, copyEvents, likes, reports, users } from "@/lib/db/schema";
 import type {
@@ -26,7 +26,7 @@ function emptySchedule(): BuildFile["schedule"] {
 }
 
 function buildFromRow(row: typeof agents.$inferSelect, links: string[]): BuildFile {
-  if ((!row.agentsSpec || row.agentsSpec.length === 0) && row.content.includes("agent-forge/v1")) {
+  if ((!row.agentsSpec || row.agentsSpec.length === 0) && acceptsBuildFormat(row.content)) {
     const parsed = parseBuild(row.content);
     if (parsed.file) return finishBuild({ ...parsed.file, links: links.length ? links : parsed.file.links });
   }

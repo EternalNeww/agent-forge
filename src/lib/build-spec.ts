@@ -1,9 +1,18 @@
 import { CORE_SCHEMA, dump as dumpYaml, load as loadYaml } from "js-yaml";
 import { z } from "zod";
 
-export const FORMAT_VERSIONS = ["agent-forge/v1", "agent-forge/v1.1"] as const;
+export const LEGACY_FORMAT_VERSIONS = ["agent-forge/v1", "agent-forge/v1.1"] as const;
+export const FORMAT_VERSIONS = [
+  "agenticsfoundry/v1",
+  "agenticsfoundry/v1.1",
+  ...LEGACY_FORMAT_VERSIONS,
+] as const;
 export type FormatVersion = (typeof FORMAT_VERSIONS)[number];
-export const BUILD_FORMAT: FormatVersion = "agent-forge/v1.1";
+export const BUILD_FORMAT: FormatVersion = "agenticsfoundry/v1.1";
+
+export function acceptsBuildFormat(content: string) {
+  return FORMAT_VERSIONS.some((version) => content.includes(version));
+}
 const MAX_FILE_CHARS = 250_000;
 
 const connectionTypes = ["delegates_to", "sends_output_to", "reviews", "publishes_via", "triggers"] as const;
@@ -669,7 +678,8 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
   if (!format) {
     errors.push({
       path: "format",
-      message: "Ajoutez format: agent-forge/v1 ou agent-forge/v1.1 en tête du frontmatter.",
+      message:
+        "Ajoutez format: agenticsfoundry/v1.1 (ou agenticsfoundry/v1) en tête du frontmatter. Les anciens identifiants agent-forge/v1 et agent-forge/v1.1 restent acceptés.",
     });
   }
 
@@ -1016,7 +1026,7 @@ const sampleSource: BuildSource = {
 
 export const agentTemplate = renderBuild(sampleSource);
 
-export const exportPrompt = `Tu vas produire un seul fichier AGENT.md, format agent-forge/v1.1, qui décrit TA configuration réelle. Une autre personne doit pouvoir te recréer, outil compris, sans te redemander l'architecture.
+export const exportPrompt = `Tu vas produire un seul fichier AGENT.md, format agenticsfoundry/v1.1, qui décrit TA configuration réelle. Une autre personne doit pouvoir te recréer, outil compris, sans te redemander l'architecture.
 
 Réponds uniquement avec le fichier. Pas de phrase avant, pas de phrase après. Commence par ---.
 
@@ -1027,7 +1037,7 @@ Fais l'inventaire toi-même. N'invente pas. Si tu ne peux pas voir une informati
 - chaque agent que tu incarnes ou que tu appelles : id, name, role (supervisor, researcher, writer, publisher…), platform, model si tu le connais, skills ;
 - chaque serveur MCP et chaque intégration : name, purpose, package ou URL, scopes, noms de variables d'environnement, lien de setup. S'il n'y en a aucun, écris integrations: none ;
 - connections[] : from, to, type (delegates_to, sends_output_to, reviews, publishes_via, triggers), payload (ce qui est transmis), condition (ex. seulement si le superviseur valide). Chaque extrémité doit exister (agent, outil, ou slug) ;
-- links : slugs d'autres builds publiés sur Agent-Forge auxquels tu renvoies, sinon [] ;
+- links : slugs d'autres builds publiés sur AgenticsFoundry auxquels tu renvoies, sinon [] ;
 - triggers : schedule (ex. « 3 posts/week, 9:00 Europe/Paris » ou un cron), events (webhook, nouvel e-mail…), ou manual: true ;
 - workflow : étapes numérotées, dans l'ordre réel ;
 - setup : prerequisites, steps, env (noms seulement), accounts, cost, test (comment savoir que ça marche), limits ;
@@ -1038,7 +1048,7 @@ Fais l'inventaire toi-même. N'invente pas. Si tu ne peux pas voir une informati
 Frontmatter :
 
 \`\`\`yaml
-format: agent-forge/v1.1
+format: agenticsfoundry/v1.1
 slug: un-slug-en-minuscules
 build:
   name: ...
@@ -1055,16 +1065,18 @@ ${agentTemplate}`;
 
 export const buildJsonSchema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://agent-forge.local/format/schema.json",
-  title: "agent-forge/v1.1",
+  $id: "https://agenticsfoundry.local/format/schema.json",
+  title: "agenticsfoundry/v1.1",
   type: "object",
   required: ["format", "build", "agents", "connections", "triggers", "setup", "example_run"],
   additionalProperties: true,
   properties: {
-    format: { enum: ["agent-forge/v1", "agent-forge/v1.1"] },
+    format: {
+      enum: ["agenticsfoundry/v1", "agenticsfoundry/v1.1", "agent-forge/v1", "agent-forge/v1.1"],
+    },
     slug: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
     tags: { type: "array", items: { type: "string" } },
-    links: { type: "array", items: { type: "string" }, description: "Slugs d'autres builds Agent-Forge." },
+    links: { type: "array", items: { type: "string" }, description: "Slugs d'autres builds AgenticsFoundry." },
     integrations: { enum: ["none"] },
     build: {
       type: "object",

@@ -1,6 +1,6 @@
-# Agent-Forge
+# AgenticsFoundry
 
-Plateforme pour partager et découvrir des builds d'agents : ce que l'agent fait, les modèles qu'il utilise, et les outils auxquels il est connecté.
+Plateforme pour partager et copier des builds d'agents complets : ce que l'agent fait, les modèles qu'il utilise, et les outils auxquels il est connecté.
 
 Les agents ne sont pas exécutés ici. On publie une fiche et une config.
 
