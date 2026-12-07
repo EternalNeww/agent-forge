@@ -1,5 +1,6 @@
 import { and, arrayContains, eq, gte, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { redactPublishedAgent } from "@/lib/account-privacy";
 import { acceptsBuildFormat, BUILD_FORMAT, isPartialBuild, parseBuild, type BuildFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
 import { agentLinks, agents, copyEvents, likes, reports, users } from "@/lib/db/schema";
@@ -67,7 +68,7 @@ function rowToAgent(
   parent: { slug: string; name: string } | null,
   links: string[],
 ): Agent {
-  return {
+  const agent: Agent = {
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -103,6 +104,7 @@ function rowToAgent(
     updatedAt: row.updatedAt.toISOString(),
     build: buildFromRow(row, links),
   };
+  return redactPublishedAgent(agent);
 }
 
 async function linksByAgent() {

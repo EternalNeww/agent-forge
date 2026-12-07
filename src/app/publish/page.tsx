@@ -4,6 +4,7 @@ import { PastePublisher } from "@/components/publish/paste-publisher";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { site } from "@/config/site";
 import { safeNextPath } from "@/lib/auth/redirect";
+import { redactAccountIds } from "@/lib/account-privacy";
 import { getAgentBySlug } from "@/lib/data";
 import { hasDatabase } from "@/lib/db/client";
 
@@ -34,7 +35,7 @@ export default async function PublishPage({
     const source = await getAgentBySlug(fork);
     if (source) {
       parent = { id: source.id, name: source.name, slug: source.slug };
-      initialText = source.content.replace(`slug: ${source.slug}`, `slug: ${source.slug}-fork`);
+      initialText = redactAccountIds(source.content).replace(`slug: ${source.slug}`, `slug: ${source.slug}-fork`);
     }
   }
 

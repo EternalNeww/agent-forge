@@ -1,3 +1,4 @@
+import { redactPublishedAgent } from "@/lib/account-privacy";
 import { agentFromCatalog, loadMarketplace } from "@/lib/data/marketplace";
 import type {
   Agent,
@@ -29,15 +30,14 @@ function normalize(value: string) {
 }
 
 function hydrate(agent: Agent): Agent {
-  if (!agent.parentId) {
-    return { ...agent, parentSlug: null, parentName: null };
-  }
-  const parent = store.find((item) => item.id === agent.parentId);
-  return {
-    ...agent,
-    parentSlug: parent?.slug ?? agent.parentSlug,
-    parentName: parent?.name ?? agent.parentName,
-  };
+  const linked = !agent.parentId
+    ? { ...agent, parentSlug: null, parentName: null }
+    : {
+        ...agent,
+        parentSlug: store.find((item) => item.id === agent.parentId)?.slug ?? agent.parentSlug,
+        parentName: store.find((item) => item.id === agent.parentId)?.name ?? agent.parentName,
+      };
+  return redactPublishedAgent(linked);
 }
 
 export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {

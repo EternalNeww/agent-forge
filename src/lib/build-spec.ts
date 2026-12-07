@@ -323,10 +323,10 @@ function readWorkflow(value: unknown): WorkflowStep[] {
 function readSetup(value: unknown): SetupSpec {
   const record = asRecord(value) ?? {};
   return {
-    prerequisites: stringList(record.prerequisites).map(redactAccountIds),
-    steps: stringList(record.steps ?? record.install).map(redactAccountIds),
+    prerequisites: stringList(record.prerequisites).map((item) => redactAccountIds(item)),
+    steps: stringList(record.steps ?? record.install).map((item) => redactAccountIds(item)),
     env: stringList(record.env ?? record.env_vars),
-    accounts: stringList(record.accounts).map(redactAccountIds),
+    accounts: stringList(record.accounts).map((item) => redactAccountIds(item)),
     cost: readString(record, "cost", "estimated_cost") ?? null,
     test: readString(record, "test", "verification") ?? null,
     limits: readString(record, "limits", "known_limits") ?? null,
@@ -666,7 +666,7 @@ function checklistFor(file: Omit<BuildFile, "score" | "checklist" | "partial">, 
 }
 
 export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "warnings"> & { blocked?: never } {
-  const parsed = parseAgentSource(raw);
+  const parsed = parseAgentSource(redactAccountIds(raw));
   if ("error" in parsed) {
     return { file: null, errors: [{ path: "fichier", message: parsed.error }], score: 0, checklist: [] };
   }
