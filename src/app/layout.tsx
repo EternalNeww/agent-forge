@@ -30,11 +30,21 @@ export const metadata: Metadata = {
     template: `%s — ${site.name}`,
   },
   description: site.tagline,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: site.name,
     description: site.tagline,
     url: site.url,
     siteName: site.name,
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.name,
+    description: site.tagline,
   },
 };
 

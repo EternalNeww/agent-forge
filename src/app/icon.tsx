@@ -13,14 +13,15 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#2c2c2b",
-          color: "#f9f8f7",
-          fontSize: 20,
+          background: "#0a0a0a",
+          color: "#fafafa",
+          fontSize: 11,
           fontWeight: 700,
-          borderRadius: 8,
+          fontFamily: "system-ui, sans-serif",
+          letterSpacing: "-0.04em",
         }}
       >
-        A
+        AF
       </div>
     ),
     { ...size },

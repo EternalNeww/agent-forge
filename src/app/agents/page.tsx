@@ -5,13 +5,15 @@ import { FocusSearch } from "@/components/search-hotkey";
 import { site } from "@/config/site";
 import { listAgents, listTags } from "@/lib/data";
 import type { AgentSort } from "@/lib/data/types";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Catalogue",
   description: `Recherchez et filtrez les builds d'agents partagés sur ${site.name}.`,
-};
+  path: "/agents",
+});
 
 function readSort(value: string | undefined): AgentSort {
   return value === "recent" ? "recent" : "popular";

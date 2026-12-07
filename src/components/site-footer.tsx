@@ -22,6 +22,12 @@ export function SiteFooter() {
               {link.label}
             </Link>
           ))}
+          <Link href="/mentions-legales" className="text-sm text-[var(--ink-secondary)] hover:text-ink">
+            Mentions légales
+          </Link>
+          <Link href="/confidentialite" className="text-sm text-[var(--ink-secondary)] hover:text-ink">
+            Confidentialité
+          </Link>
         </nav>
       </div>
     </footer>

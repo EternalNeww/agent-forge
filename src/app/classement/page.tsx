@@ -4,13 +4,15 @@ import { site } from "@/config/site";
 import { leaderboard } from "@/lib/data";
 import type { AgentRank, Board, Period, ProfileRank } from "@/lib/data/types";
 import { formatEngagement } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Classement",
   description: `Profils et agents les plus repris sur ${site.name}.`,
-};
+  path: "/classement",
+});
 
 const boards: { id: Board; label: string }[] = [
   { id: "profiles", label: "Profils" },

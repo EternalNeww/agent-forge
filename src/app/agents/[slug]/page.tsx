@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AgentDetail } from "@/components/agents/agent-detail";
 import { getAgentBySlug, recordView } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const agent = await getAgentBySlug(slug);
   if (!agent) return { title: "Agent introuvable" };
-  return { title: agent.name, description: agent.shortDescription };
+  return pageMetadata({
+    title: agent.name,
+    description: agent.shortDescription,
+    path: `/agents/${slug}`,
+  });
 }
 
 export default async function AgentPage({
