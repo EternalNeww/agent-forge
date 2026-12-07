@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { eq, inArray, or, sql } from "drizzle-orm";
+import { redactAccountIds } from "@/lib/account-privacy";
 import { flattenModels, flattenTools, reviewAgentFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
 import { loadEnvFiles } from "@/lib/db/load-env";
@@ -60,7 +61,8 @@ async function main() {
 
   let upserted = 0;
   for (const item of catalog.items) {
-    const review = await reviewAgentFile(item.content);
+    const content = redactAccountIds(item.content);
+    const review = await reviewAgentFile(content);
     if (!review.file || review.errors.length || review.blocked.length) {
       throw new Error(
         `${item.entry.slug}: ${[...review.errors.map((issue) => issue.message), ...review.blocked].join(" | ")}`,
@@ -72,8 +74,8 @@ async function main() {
     const spec = {
       name: file.name,
       description: file.summary,
-      content: item.content,
-      contentHash: review.hash ?? createHash("sha256").update(item.content).digest("hex"),
+      content,
+      contentHash: review.hash ?? createHash("sha256").update(content).digest("hex"),
       tags: file.tags,
       tools: flattenTools(file),
       models: flattenModels(file),

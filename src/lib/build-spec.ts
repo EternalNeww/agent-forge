@@ -1,5 +1,6 @@
 import { CORE_SCHEMA, dump as dumpYaml, load as loadYaml } from "js-yaml";
 import { z } from "zod";
+import { redactAccountIds } from "@/lib/account-privacy";
 
 export const LEGACY_FORMAT_VERSIONS = ["agent-forge/v1", "agent-forge/v1.1"] as const;
 export const FORMAT_VERSIONS = [
@@ -215,7 +216,7 @@ function readIntegration(value: unknown): Integration | null {
   if (!name) return null;
   return {
     name,
-    purpose: readString(record, "purpose", "description") ?? "",
+    purpose: redactAccountIds(readString(record, "purpose", "description") ?? ""),
     package: readString(record, "package") ?? null,
     url: readString(record, "url", "setup_link", "setupLink") ?? null,
     scopes: stringList(record.scopes ?? record.required_scopes),
@@ -281,8 +282,8 @@ function readConnections(value: unknown): Connection[] {
       from: readString(record, "from") ?? "",
       to: readString(record, "to") ?? "",
       type,
-      payload: readString(record, "payload", "passes", "what") ?? "",
-      condition: readString(record, "condition", "when") ?? null,
+      payload: redactAccountIds(readString(record, "payload", "passes", "what") ?? ""),
+      condition: readString(record, "condition", "when") ? redactAccountIds(readString(record, "condition", "when") ?? "") : null,
     });
   }
   return connections;
@@ -311,7 +312,7 @@ function readWorkflow(value: unknown): WorkflowStep[] {
     return {
       order: typeof record.order === "number" ? record.order : index + 1,
       title,
-      detail: readString(record, "detail", "description") ?? title,
+      detail: redactAccountIds(readString(record, "detail", "description") ?? title),
       actor: readString(record, "actor", "who") ?? null,
       via: readString(record, "via", "tool") ?? null,
       condition: readString(record, "condition") ?? null,
@@ -322,10 +323,10 @@ function readWorkflow(value: unknown): WorkflowStep[] {
 function readSetup(value: unknown): SetupSpec {
   const record = asRecord(value) ?? {};
   return {
-    prerequisites: stringList(record.prerequisites),
-    steps: stringList(record.steps ?? record.install),
+    prerequisites: stringList(record.prerequisites).map(redactAccountIds),
+    steps: stringList(record.steps ?? record.install).map(redactAccountIds),
     env: stringList(record.env ?? record.env_vars),
-    accounts: stringList(record.accounts),
+    accounts: stringList(record.accounts).map(redactAccountIds),
     cost: readString(record, "cost", "estimated_cost") ?? null,
     test: readString(record, "test", "verification") ?? null,
     limits: readString(record, "limits", "known_limits") ?? null,
@@ -469,7 +470,7 @@ function readRoutines(value: unknown, agentIds: Set<string>) {
         eventSource: readString(trigger, "event_source", "eventSource") ?? null,
         filter: readString(trigger, "filter") ?? null,
       },
-      prompt: readString(record, "prompt") ?? "",
+      prompt: redactAccountIds(readString(record, "prompt") ?? ""),
       deliversTo: readString(record, "delivers_to", "deliversTo") ?? null,
       agent: readString(record, "agent") ?? null,
       timing: readString(record, "timing") === "flexible" ? "flexible" : readString(record, "timing") === "exact" ? "exact" : null,
@@ -505,7 +506,7 @@ export function describeRoutine(routine: Routine) {
   if (trigger.type === "schedule") {
     if (trigger.cadence) {
       const tz = trigger.timezone && !trigger.cadence.includes(trigger.timezone) ? ` (${trigger.timezone})` : "";
-      return { when: `${trigger.cadence}${tz}`, kind: "Horaire" };
+      return { when: redactAccountIds(`${trigger.cadence}${tz}`), kind: "Horaire" };
     }
     return { when: humanCron(trigger.cron ?? "", trigger.timezone), kind: "Horaire" };
   }
@@ -521,8 +522,8 @@ function humanCron(cron: string, timezone: string | null) {
   const parts = cron.trim().split(/\s+/);
   if (parts.length < 5) return cron || "Horaire";
   const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
-  const time = minute === "0" || minute === "00" ? `${Number(hour)}h00` : `${Number(hour)}h${minute.padStart(2, "0")}`;
-  let when = "Chaque jour";
+  const clock = minute === "0" || minute === "00" ? `${Number(hour)}h` : `${Number(hour)}h${minute.padStart(2, "0")}`;
+  let when = `Tous les jours à ${clock}`;
   if (dayOfWeek !== "*" && dayOfMonth === "*" && month === "*") {
     const names = dayOfWeek.split(",").map((day) => {
       if (day.includes("-")) {
@@ -531,9 +532,9 @@ function humanCron(cron: string, timezone: string | null) {
       }
       return weekdays[Number(day)] ?? day;
     });
-    when = names.length === 1 && !dayOfWeek.includes("-") ? `Chaque ${names[0]}` : names.join(", ");
+    when = names.length === 1 && !dayOfWeek.includes("-") ? `Chaque ${names[0]} à ${clock}` : `${names.join(", ")} à ${clock}`;
   }
-  return `${when} ${time}${timezone ? ` (${timezone})` : ""}`;
+  return `${when}${timezone ? ` (${timezone})` : ""}`;
 }
 
 function knownTargets(agents: BuildAgent[], links: string[]) {

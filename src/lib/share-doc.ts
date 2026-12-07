@@ -1,4 +1,5 @@
 import { site } from "@/config/site";
+import { redactAccountIds } from "@/lib/account-privacy";
 import { BUILD_FORMAT } from "@/lib/build-spec";
 import type { Agent } from "@/lib/data/types";
 
@@ -39,7 +40,7 @@ Follow these steps:
 
 The full AGENT.md (${BUILD_FORMAT}) follows.
 
-${agent.content.trim()}
+${redactAccountIds(agent.content).trim()}
 `;
 }
 
@@ -51,7 +52,7 @@ export function installJson(agent: Agent) {
     json_url: installJsonUrl(agent.slug),
     schema: `${origin()}/format/schema.json`,
     instructions: installDocument({ ...agent, content: "" }).trim(),
-    agent_md: agent.content,
+    agent_md: redactAccountIds(agent.content),
     build: agent.build,
   };
 }

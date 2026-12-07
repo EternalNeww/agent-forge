@@ -9,6 +9,7 @@ import { ReportButton } from "@/components/agents/report-button";
 import { BuildFlow } from "@/components/flow/build-flow";
 import { Button } from "@/components/ui/button";
 import type { Agent } from "@/lib/data/types";
+import { redactAccountIds, routineBlurb, serviceNeeds } from "@/lib/account-privacy";
 import { describeRoutine } from "@/lib/build-spec";
 import { ficheStory, publicInstructions, scheduleLabel } from "@/lib/flow";
 import { formatCount } from "@/lib/format";
@@ -28,7 +29,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
   const build = agent.build;
   const tools = build.agents.flatMap((item) => [...item.mcpServers, ...item.integrations]);
   const envNames = [...new Set([...build.setup.env, ...tools.flatMap((tool) => tool.env)])];
-  const needs = build.setup.accounts.length > 0 ? build.setup.accounts : [...new Set(tools.map((tool) => tool.name))];
+  const needs = serviceNeeds(build);
   const story = ficheStory(build);
   const message = installMessage(agent.slug);
   const prompts = build.agents
@@ -36,7 +37,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
     .filter((item) => item.text);
 
   return (
-    <article className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
+    <article className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-16">
       <header className="min-w-0 lg:col-start-1">
         <div className="flex flex-wrap items-center gap-3">
           {build.partial ? (
@@ -88,11 +89,13 @@ export function AgentDetail({ agent }: { agent: Agent }) {
         <h3 className="mt-8 text-sm font-medium text-[var(--ink-secondary)]">Ce qu&apos;il te faut</h3>
         <ul className="mt-3 space-y-2 text-sm text-ink">
           {needs.map((item) => (
-            <li key={item} className="flex gap-2">
+            <li key={item.service} className="flex gap-2">
               <span aria-hidden="true" className="text-[var(--ink-tertiary)]">
                 —
               </span>
-              <span>{item}</span>
+              <span>
+                {item.service} — {item.method}
+              </span>
             </li>
           ))}
           {envNames.map((name) => (
@@ -165,32 +168,24 @@ export function AgentDetail({ agent }: { agent: Agent }) {
           )}
         </section>
 
-        <section>
-          <SectionTitle>Routines</SectionTitle>
-          {build.routines.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--ink-secondary)]">Aucune routine dans ce fichier.</p>
-          ) : (
-            <div className="mt-4 divide-y divide-[var(--border-tertiary)] border-y border-[var(--border-tertiary)]">
+        {build.routines.length > 0 ? (
+          <section>
+            <SectionTitle>Routines</SectionTitle>
+            <ul className="mt-4 divide-y divide-[var(--border-tertiary)] border-y border-[var(--border-tertiary)]">
               {build.routines.map((routine) => {
                 const described = describeRoutine(routine);
+                const blurb = routineBlurb(routine.prompt, routine.name);
                 return (
-                  <details key={routine.name} className="py-4">
-                    <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                      <span className="flex items-baseline justify-between gap-4">
-                        <span className="min-w-0 text-base font-medium text-ink">{routine.name}</span>
-                        <span className="shrink-0 text-xs text-[var(--ink-tertiary)]">{described.kind}</span>
-                      </span>
-                      <span className="mt-1 block truncate text-sm text-[var(--ink-secondary)]">{described.when}</span>
-                    </summary>
-                    <div className="mt-3">
-                      <Expandable text={routine.prompt} lines={3} />
-                    </div>
-                  </details>
+                  <li key={routine.name} className="py-4">
+                    <p className="text-base font-medium text-ink">{routine.name}</p>
+                    <p className="mt-1 text-sm text-[var(--ink-secondary)]">{described.when}</p>
+                    {blurb ? <p className="mt-2 max-w-[70ch] text-sm leading-6 text-ink">{blurb}</p> : null}
+                  </li>
                 );
               })}
-            </div>
-          )}
-        </section>
+            </ul>
+          </section>
+        ) : null}
 
         <section>
           <SectionTitle>Connecteurs</SectionTitle>
@@ -235,7 +230,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
             <summary className="cursor-pointer text-sm font-semibold text-ink">Installation</summary>
             <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--ink-secondary)]">
               {build.setup.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{redactAccountIds(step)}</li>
               ))}
             </ol>
             {build.setup.test ? <p className="mt-3 text-sm leading-6 text-[var(--ink-secondary)]">Pour vérifier : {build.setup.test}</p> : null}
@@ -250,7 +245,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
           <details className="rounded-panel border border-border px-4 py-3">
             <summary className="cursor-pointer text-sm font-semibold text-ink">Fichier</summary>
             <div className="mt-4">
-              <RawFile content={agent.content} hash={agent.contentHash} />
+              <RawFile content={redactAccountIds(agent.content)} hash={agent.contentHash} />
             </div>
           </details>
         </section>

@@ -11,7 +11,7 @@ const links = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--border-tertiary)]">
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-5 py-12 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-5 py-12 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
         <div>
           <p className="text-base font-semibold tracking-[-0.03em] text-ink">{site.name}</p>
           <p className="mt-2 max-w-sm text-sm text-[var(--ink-secondary)]">Les agents ne s&apos;exécutent pas ici. On partage le fichier.</p>

@@ -1,5 +1,6 @@
 "use server";
 
+import { redactAccountIds } from "@/lib/account-privacy";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAgent, getAgentBySlug, listAgents } from "@/lib/data";
 import { flattenModels, flattenTools, reviewAgentFile, type FileReview } from "@/lib/agent-file";
@@ -14,7 +15,8 @@ export async function publishSource(input: {
   confirmWarnings: boolean;
   parentId: string | null;
 }): Promise<PublishSourceResult> {
-  const review = await reviewAgentFile(input.raw);
+  const raw = redactAccountIds(input.raw);
+  const review = await reviewAgentFile(raw);
   if (review.errors.length || !review.file) {
     return { ok: false, error: review.errors[0]?.message ?? "Fichier invalide.", review };
   }
@@ -59,7 +61,7 @@ export async function publishSource(input: {
         tags: review.file.tags,
         version: review.file.version,
         parentId: input.parentId,
-        content: input.raw.trim(),
+        content: raw.trim(),
         contentHash: review.hash ?? "",
         license: review.file.license,
         verified: review.file.score === 100,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { redactAccountIds } from "@/lib/account-privacy";
 import { recordCopy } from "@/lib/data";
 import { hashIp, requestIp } from "@/lib/ip-hash";
 
@@ -15,5 +16,8 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   hits.set(ipHash, recent);
 
   const result = await recordCopy(slug, ipHash);
+  if (result.ok && result.content) {
+    return NextResponse.json({ ...result, content: redactAccountIds(result.content) }, { status: 200 });
+  }
   return NextResponse.json(result, { status: result.ok ? 200 : 400 });
 }

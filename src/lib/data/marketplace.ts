@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { readFileSync, statSync } from "fs";
 import path from "path";
+import { redactAccountIds } from "@/lib/account-privacy";
 import { flattenModels, flattenTools, parseBuild } from "@/lib/build-spec";
 import type { Agent, Profile } from "@/lib/data/types";
 
@@ -22,7 +23,7 @@ export function loadMarketplace() {
   const byId = new Map(authors.map((author) => [author.id, author]));
   const items = index.builds.map((entry) => {
     const filePath = path.join(process.cwd(), "data/marketplace-builds/builds", `${entry.slug}.md`);
-    const content = readFileSync(filePath, "utf8");
+    const content = redactAccountIds(readFileSync(filePath, "utf8"));
     const parsed = parseBuild(content);
     if (!parsed.file || parsed.errors.length) {
       throw new Error(`${entry.slug}: ${parsed.errors.map((issue) => issue.message).join(" | ")}`);

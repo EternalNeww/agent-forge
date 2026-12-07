@@ -63,7 +63,7 @@ export default async function AgentsPage({
           ) : (
             <div
               key={`${search}|${tag}|${sort}`}
-              className="catalogue-in mt-4 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]"
+              className="catalogue-in mt-4 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]"
             >
               {agents.map((agent) => (
                 <AgentCard key={agent.id} agent={agent} />
