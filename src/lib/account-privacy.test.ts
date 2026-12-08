@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { redactAccountIds, redactPublishedAgent } from "@/lib/account-privacy";
+import { redactAccountIds, redactPublishedAgent, repairStoredAgentText } from "@/lib/account-privacy";
 import { parseBuild, type BuildFile } from "@/lib/build-spec";
 import { installDocument } from "@/lib/share-doc";
 
@@ -173,5 +173,74 @@ describe("account id redaction", () => {
 
     assert.deepEqual(leaked(html), []);
     assert.match(html, /@examplebrand/);
+  });
+
+  it("keeps words and the following YAML key, and masks a bare platform id", () => {
+    const raw = `---
+format: agenticsfoundry/v1.1
+build:
+  name: Desk
+agents:
+- id: desk
+  name: Desk
+  mcp_servers:
+  - name: Outstand
+    purpose: Programme le compte
+    accounts:
+    - Threads (Outstand 4T4ti)
+connections:
+- from: desk
+  to: Outstand
+  type: publishes_via
+  payload: posts
+routines:
+- name: Matin
+  trigger:
+    type: schedule
+    prompt: his Threads account got flagged. Never the tradylist TikTok AJAR7.
+---
+{"type":"hook"}
+`;
+    const file = redactAccountIds(raw);
+    assert.equal(file.includes("4T4ti"), false);
+    assert.equal(file.includes("AJAR7"), false);
+    assert.match(file, /purpose: Programme le compte/);
+    assert.match(file, /type: publishes_via/);
+    assert.match(file, /type: schedule/);
+    assert.match(file, /his Threads account got flagged/);
+    assert.match(file, /\{"type":"hook"\}/);
+    assert.match(file, /Outstand <OUTSTAND_ACCOUNT_ID>/);
+  });
+
+  it("repairs a file whose keys and the word account were overwritten", () => {
+    const damaged = `mcp_servers:
+- name: Outstand
+  <OUTSTAND_ACCOUNT_ID>: Programme
+  accounts:
+  - Threads (Outstand <OUTSTAND_ACCOUNT_ID>)
+connections:
+- from: desk
+  to: Outstand
+  <OUTSTAND_ACCOUNT_ID>: publishes_via
+routines:
+- name: Matin
+  trigger:
+    <OUTSTAND_ACCOUNT_ID>: schedule
+  prompt: his Threads <OUTSTAND_ACCOUNT_ID> got flagged. TikTok AJAR7.
+model: 'À COMPLÉTER : modèle'
+JSON: {"<OUTSTAND_ACCOUNT_ID>":"hook"}
+`;
+    const once = repairStoredAgentText(damaged);
+    const twice = repairStoredAgentText(once);
+    assert.equal(twice, once);
+    assert.match(once, /purpose: Programme/);
+    assert.match(once, /type: publishes_via/);
+    assert.match(once, /type: schedule/);
+    assert.match(once, /Threads account got flagged/);
+    assert.match(once, /Outstand <OUTSTAND_ACCOUNT_ID>/);
+    assert.equal(once.includes("AJAR7"), false);
+    assert.equal(once.includes("À COMPLÉTER"), false);
+    assert.match(once, /\{"type":"hook"\}/);
+    assert.match(once, /model: null/);
   });
 });

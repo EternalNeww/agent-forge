@@ -12,7 +12,7 @@ import type { Agent } from "@/lib/data/types";
 import { redactAccountIds, routineBlurb, serviceNeeds } from "@/lib/account-privacy";
 import { describeRoutine } from "@/lib/build-spec";
 import { ficheStory, publicInstructions, scheduleLabel } from "@/lib/flow";
-import { formatCount } from "@/lib/format";
+import { engagementLabel } from "@/lib/format";
 import { installMessage } from "@/lib/share-doc";
 
 function SectionTitle({ children }: { children: string }) {
@@ -61,31 +61,30 @@ export function AgentDetail({ agent }: { agent: Agent }) {
               </Link>
             </span>
           ) : null}
-          {agent.copies + agent.forks + agent.likes === 0 ? (
-            <span>Nouveau</span>
-          ) : (
-            <span>
-              {formatCount(agent.copies)} copies · {formatCount(agent.forks)} forks · {formatCount(agent.likes)} aime
-            </span>
-          )}
+          <span>{engagementLabel(agent)}</span>
           <LikeButton slug={agent.slug} likes={agent.likes} />
         </div>
       </header>
 
       <aside className="mt-8 rounded-panel border border-border bg-pane p-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
         <h2 className="text-base font-semibold text-ink">Récupérer cet agent</h2>
-        <CopyInstallButton text={message} label="Copier le lien" copiedLabel="Lien copié" className="mt-4 h-11 w-full" />
-        <div className="mt-2 grid gap-2">
-          <CopyFileButton slug={agent.slug} label="Copier le fichier" variant="outline" className="h-11 w-full" />
-          <Button asChild variant="outline" className="h-11 w-full">
-            <a href={`/api/agents/${agent.slug}/file`}>Télécharger</a>
-          </Button>
-          <ForkLink slug={agent.slug} className="h-11 w-full" />
-        </div>
-        <p className="mt-4 text-xs leading-5 text-[var(--ink-secondary)]">
-          Installe cet agent
-          <span className="mt-1 block font-mono text-[11px] leading-5 break-all">{message.replace(/^Installe cet agent\s*:\s*/, "")}</span>
-        </p>
+        <CopyInstallButton
+          text={message}
+          label="Copier le lien d'installation"
+          copiedLabel="Lien copié"
+          className="mt-4 h-11 w-full"
+        />
+        <p className="mt-2 text-sm text-[var(--ink-secondary)]">Colle-le à ton agent</p>
+        <details className="mt-4 border-t border-[var(--border-tertiary)] pt-3">
+          <summary className="cursor-pointer text-sm text-[var(--ink-secondary)]">Autres façons de le récupérer</summary>
+          <div className="mt-3 grid gap-2">
+            <CopyFileButton slug={agent.slug} label="Copier le fichier" variant="outline" className="h-11 w-full" />
+            <Button asChild variant="outline" className="h-11 w-full">
+              <a href={`/api/agents/${agent.slug}/file`}>Télécharger</a>
+            </Button>
+            <ForkLink slug={agent.slug} className="h-11 w-full" />
+          </div>
+        </details>
         <h3 className="mt-8 text-sm font-medium text-[var(--ink-secondary)]">Ce qu&apos;il te faut</h3>
         <ul className="mt-3 space-y-2 text-sm text-ink">
           {needs.map((item) => (

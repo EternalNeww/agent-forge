@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShareBuildButton } from "@/components/share-build-button";
-import { site } from "@/config/site";
 import { agentTemplate } from "@/lib/agent-file";
-import { BUILD_FORMAT, LEGACY_FORMAT_VERSIONS } from "@/lib/build-spec";
+import { BUILD_FORMAT, FORMAT_VERSIONS, LEGACY_FORMAT_VERSIONS } from "@/lib/build-spec";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Format AGENT.md",
-  description: `Le format ${BUILD_FORMAT} pour publier un build sur ${site.name}.`,
-};
+  description: `Le format courant est ${BUILD_FORMAT}. Les fichiers ${LEGACY_FORMAT_VERSIONS.join(" et ")} restent lisibles.`,
+  path: "/format",
+});
 
 export default function FormatPage() {
   return (
@@ -24,8 +25,10 @@ export default function FormatPage() {
           <p>
             Deux listes sont optionnelles. <span className="font-mono text-ink">skills</span> : name, description (quand l&apos;utiliser), content (le SKILL.md entier), helper_files, used_by.
             <span className="font-mono text-ink"> routines</span> : name, trigger (schedule, event, webhook ou manual). Un horaire a un cron, ou une cadence en texte (« Every Friday ») sans cron. Puis timezone, prompt entier, delivers_to, agent, timing.
-            Un fichier sans aucune des deux reste valide. Les identifiants{" "}
-            <span className="font-mono text-ink">{LEGACY_FORMAT_VERSIONS.join(", ")}</span> restent acceptés.
+            Un fichier sans aucune des deux reste valide. Le format courant est{" "}
+            <span className="font-mono text-ink">{BUILD_FORMAT}</span>. Les fichiers{" "}
+            <span className="font-mono text-ink">{FORMAT_VERSIONS.filter((version) => version !== BUILD_FORMAT).join(", ")}</span>{" "}
+            restent lisibles.
           </p>
           <p>Les secrets sont refusés. On écrit le nom de la variable, jamais sa valeur.</p>
           <p>

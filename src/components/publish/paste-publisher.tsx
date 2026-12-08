@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BuildFlow } from "@/components/flow/build-flow";
 import { CopyInstallButton } from "@/components/agents/copy-install-button";
@@ -12,10 +13,12 @@ import { publishMessage } from "@/lib/share-doc";
 
 export function PastePublisher({
   configured,
+  signedIn,
   initialText,
   parent,
 }: {
   configured: boolean;
+  signedIn: boolean;
   initialText: string;
   parent: { id: string; name: string; slug: string } | null;
 }) {
@@ -75,13 +78,17 @@ export function PastePublisher({
         ) : null}
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-ink">1. Copie ce message pour ton agent</h2>
-          <p className="max-w-xl text-sm text-ink">« {publishMessage()} »</p>
+          <h2 className="text-base font-semibold text-ink">1. Donne ce lien à ton agent</h2>
+          <p className="max-w-xl text-sm text-[var(--ink-secondary)]">
+            Il lit publier.md, inspecte sa session, et te rend le fichier.
+          </p>
+          <p className="max-w-xl break-all font-mono text-sm text-ink">{publishMessage()}</p>
           <CopyInstallButton text={publishMessage()} label="Copier le message" copiedLabel="Message copié" className="h-11 px-5" />
+          <p className="text-sm text-[var(--ink-secondary)]">Colle-le à ton agent.</p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-ink">2. Colle ici le fichier qu&apos;il t&apos;a donné</h2>
+          <h2 className="text-base font-semibold text-ink">2. Colle le résultat</h2>
           <textarea
             value={text}
             onChange={(event) => void parse(event.target.value)}
@@ -109,7 +116,7 @@ export function PastePublisher({
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-base font-semibold text-ink">3. Vérifie, puis publie</h2>
+          <h2 className="text-base font-semibold text-ink">3. Publie</h2>
           {current?.file ? (
             <div className="space-y-3">
               <p className="text-base font-semibold text-ink">{current.file.name}</p>
@@ -133,9 +140,17 @@ export function PastePublisher({
             </label>
           ) : null}
           {message ? <p className="text-sm text-ink">{message}</p> : null}
-          <Button type="button" className="h-11 px-5" disabled={pending || invalid || needsConfirm} onClick={() => void onPublish()}>
-            {pending ? "Publication…" : "Publier"}
-          </Button>
+          {signedIn ? (
+            <Button type="button" className="h-11 px-5" disabled={pending || invalid || needsConfirm} onClick={() => void onPublish()}>
+              {pending ? "Publication…" : "Publier"}
+            </Button>
+          ) : (
+            <Button asChild className="h-11 px-5">
+              <Link href={`/auth/login?next=${encodeURIComponent(parent ? `/publish?fork=${parent.slug}` : "/publish")}`}>
+                Se connecter pour publier
+              </Link>
+            </Button>
+          )}
         </section>
       </div>
 

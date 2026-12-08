@@ -1,4 +1,5 @@
 import { getAgentBySlug } from "@/lib/data";
+import { frCount } from "@/lib/format";
 import { ogContentType, ogSize, renderOgImage, truncateOg } from "@/lib/og/image";
 
 export const alt = "Fiche agent — AgenticsFoundry";
@@ -13,9 +14,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   }
   const author = `@${agent.author.username}`;
   const stats: string[] = [];
-  if (agent.copies > 0) stats.push(`${agent.copies} copies`);
-  if (agent.forks > 0) stats.push(`${agent.forks} forks`);
-  if (agent.likes > 0) stats.push(`${agent.likes} likes`);
+  if (agent.copies > 0) stats.push(frCount(agent.copies, "copie", "copies"));
+  if (agent.forks > 0) stats.push(frCount(agent.forks, "fork", "forks"));
+  if (agent.likes > 0) stats.push(frCount(agent.likes, "j'aime", "j'aime"));
   const meta = stats.length > 0 ? `${author} · ${stats.join(" · ")}` : author;
   return renderOgImage({
     title: agent.name,

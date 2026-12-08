@@ -14,7 +14,8 @@ const contactEmail = legalPublisher.email.trim();
 
 export default function ConfidentialitePage() {
   return (
-    <main className="mx-auto w-full max-w-[720px] px-5 py-12 sm:px-8">
+    <main className="mx-auto w-full max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12">
+      <div className="max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-[-0.03em] text-ink">Politique de confidentialité</h1>
       <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
         Cette page décrit les données que {site.name} traite réellement dans son code actuel. Dernière mise à jour :
@@ -147,6 +148,7 @@ export default function ConfidentialitePage() {
           la variable d&apos;environnement <span className="font-mono text-ink">AUTH_SECRET</span> en production.
         </p>
       </section>
+      </div>
     </main>
   );
 }

@@ -63,7 +63,9 @@ export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
   });
 
   filtered.sort((a, b) => {
-    if (sort === "recent") return b.updatedAt.localeCompare(a.updatedAt);
+    const partial = Number(a.build.partial) - Number(b.build.partial);
+    if (partial) return partial;
+    if (sort === "recent") return b.updatedAt.localeCompare(a.updatedAt) || a.name.localeCompare(b.name, "fr");
     return (
       b.likes - a.likes ||
       b.copies - a.copies ||
@@ -197,11 +199,12 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
       };
       const forks = forksInPeriod(agent.slug, period);
       const likes = likesInPeriod(agent.slug, period);
+      const copies = copiesInPeriod(agent.slug, period);
       current.agents += 1;
       current.forks += forks;
       current.likes += likes;
-      current.copies += copiesInPeriod(agent.slug, period);
-      current.score += forks + likes;
+      current.copies += copies;
+      current.score += copies + forks + likes;
       byAuthor.set(agent.author.username, current);
     }
     return [...byAuthor.values()].sort((a, b) => {

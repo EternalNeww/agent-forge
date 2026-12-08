@@ -30,9 +30,6 @@ export const metadata: Metadata = {
     template: `%s — ${site.name}`,
   },
   description: site.tagline,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: site.name,
     description: site.tagline,

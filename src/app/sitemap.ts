@@ -10,6 +10,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/agents"), changeFrequency: "daily", priority: 0.9 },
     { url: absoluteUrl("/classement"), changeFrequency: "daily", priority: 0.7 },
+    { url: absoluteUrl("/format"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absoluteUrl("/mentions-legales"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl("/confidentialite"), changeFrequency: "yearly", priority: 0.2 },
   ];
   const agentRoutes: MetadataRoute.Sitemap = agents.map((agent) => ({
     url: absoluteUrl(`/agents/${agent.slug}`),
@@ -17,5 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly",
     priority: 0.8,
   }));
-  return [...staticRoutes, ...agentRoutes];
+  const profileRoutes: MetadataRoute.Sitemap = [...new Set(agents.map((agent) => agent.author.username))].map((username) => ({
+    url: absoluteUrl(`/u/${username}`),
+    changeFrequency: "weekly",
+    priority: 0.4,
+  }));
+  return [...staticRoutes, ...agentRoutes, ...profileRoutes];
 }

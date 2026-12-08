@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { AgentCard } from "@/components/agents/agent-card";
+import { AgentCard, type AgentCardData } from "@/components/agents/agent-card";
+import { CopyInstallButton } from "@/components/agents/copy-install-button";
 import { Reveal } from "@/components/home/reveal";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
-import type { Agent, ProfileRank } from "@/lib/data/types";
-import { formatCount } from "@/lib/format";
-import { publishMessage } from "@/lib/share-doc";
+import type { ProfileRank } from "@/lib/data/types";
+import { engagementLabel, formatCount } from "@/lib/format";
+import { installMessage, installUrl, publishMessage } from "@/lib/share-doc";
 
 const steps = [
   {
@@ -33,15 +34,13 @@ export function Landing({
   creators,
   ranks,
 }: {
-  featured: Agent[];
-  preview: Agent | null;
+  featured: AgentCardData[];
+  preview: AgentCardData | null;
   agents: number;
   copies: number;
   creators: number;
   ranks: ProfileRank[];
 }) {
-  const excerpt = preview?.content.split("\n").slice(0, 16).join("\n") ?? "";
-
   return (
     <div className="relative">
       <div
@@ -82,16 +81,24 @@ export function Landing({
         </div>
 
         {preview ? (
-          <Link
-            href={`/agents/${preview.slug}`}
-            className="group block min-w-0 rounded-2xl border border-[var(--border-primary)] bg-pane p-6 transition duration-300 hover:border-ink"
-          >
-            <p className="font-mono text-xs tracking-[0.14em] text-[var(--ink-secondary)] uppercase">AGENT.md</p>
+          <div className="min-w-0 rounded-2xl border border-[var(--border-primary)] bg-pane p-6">
+            <p className="font-mono text-xs tracking-[0.14em] text-[var(--ink-secondary)] uppercase">À installer</p>
             <p className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-ink">{preview.name}</p>
-            <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--ink-secondary)]">{preview.shortDescription}</p>
-            <pre className="mt-6 max-h-64 overflow-hidden font-mono text-[12px] leading-5 text-[var(--ink-secondary)]">{excerpt}</pre>
-            <p className="mt-4 text-sm text-ink">Ouvrir la fiche</p>
-          </Link>
+            <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--ink-secondary)]">{preview.shortDescription}</p>
+            <p className="mt-6 break-all font-mono text-xs leading-5 text-ink">{installUrl(preview.slug)}</p>
+            <div className="mt-4">
+              <CopyInstallButton
+                text={installMessage(preview.slug)}
+                label="Copier le lien d'installation"
+                copiedLabel="Lien copié"
+                className="h-11"
+              />
+            </div>
+            <p className="mt-3 text-sm text-[var(--ink-secondary)]">Colle-le à ton agent</p>
+            <Link href={`/agents/${preview.slug}`} className="mt-4 inline-block text-sm text-ink underline underline-offset-4">
+              Voir la fiche
+            </Link>
+          </div>
         ) : null}
       </section>
 
@@ -150,24 +157,24 @@ export function Landing({
       </section>
 
       <section className="border-t border-[var(--border-tertiary)]">
-        <div className="mx-auto grid w-full max-w-[1440px] gap-12 px-5 py-28 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:px-12">
-          <div>
+        <div className="mx-auto w-full max-w-[1440px] px-5 py-28 sm:px-8 lg:px-12">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="text-[clamp(40px,5vw,64px)] leading-[0.95] font-semibold tracking-[-0.045em] text-ink">
               Classement
             </h2>
-            <Link href="/classement" className="mt-6 inline-block text-sm text-ink underline underline-offset-4">
+            <Link href="/classement" className="text-sm text-ink underline underline-offset-4">
               Voir le classement
             </Link>
           </div>
-          <ol className="divide-y divide-[var(--border-tertiary)] border-t border-[var(--border-tertiary)]">
+          <ol className="mt-10 divide-y divide-[var(--border-tertiary)] border-t border-[var(--border-tertiary)]">
             {ranks.map((rank, index) => (
               <li key={rank.username} className="flex items-baseline justify-between gap-6 py-5">
                 <Link href={`/u/${rank.username}`} className="text-2xl font-semibold tracking-[-0.03em] text-ink">
-                  <span className="mr-4 font-mono text-sm text-[var(--ink-secondary)]">0{index + 1}</span>
+                  <span className="mr-4 font-mono text-sm text-[var(--ink-secondary)]">{String(index + 1).padStart(2, "0")}</span>
                   {rank.username}
                 </Link>
-                <span className="shrink-0 text-sm text-[var(--ink-secondary)]">
-                  {rank.score > 0 ? `${formatCount(rank.score)} pts` : "Nouveau"}
+                <span className="shrink-0 text-right font-mono text-xs text-[var(--ink-secondary)] sm:text-sm">
+                  {engagementLabel(rank)}
                 </span>
               </li>
             ))}

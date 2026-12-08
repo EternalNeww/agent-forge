@@ -9,10 +9,12 @@ export function pageMetadata({
   title,
   description,
   path = "/",
+  index = true,
 }: {
   title: string;
   description: string;
   path?: string;
+  index?: boolean;
 }): Metadata {
   const url = absoluteUrl(path);
   return {
@@ -32,5 +34,6 @@ export function pageMetadata({
       title,
       description,
     },
+    ...(index ? {} : { robots: { index: false, follow: false } }),
   };
 }

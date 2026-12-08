@@ -3,7 +3,7 @@ import Link from "next/link";
 import { site } from "@/config/site";
 import { leaderboard } from "@/lib/data";
 import type { AgentRank, Board, Period, ProfileRank } from "@/lib/data/types";
-import { formatEngagement } from "@/lib/format";
+import { engagementLabel, frCount } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -40,8 +40,6 @@ export default async function ClassementPage({
   const board: Board = boards.some((item) => item.id === params.vue) ? (params.vue as Board) : "profiles";
   const period: Period = params.periode === "7" || params.periode === "30" ? params.periode : "all";
   const rows = await leaderboard(board, period);
-  const podium = rows.slice(0, 3);
-  const rest = rows.slice(3, 20);
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
@@ -65,37 +63,26 @@ export default async function ClassementPage({
         ))}
       </div>
 
-      <ol className="mt-10 grid gap-4 md:grid-cols-3">
-        {podium.map((row, index) => {
-          const name = "username" in row ? row.username : row.name;
-          const value = "score" in row ? row.score : row.value;
-          const link = "username" in row ? `/u/${row.username}` : `/agents/${(row as AgentRank).slug}`;
-          return (
-            <li key={name} className="rounded-panel border border-border bg-pane p-5">
-              <p className={`font-mono text-[28px] leading-none ${index === 0 ? "text-[#FF8A00]" : "text-[var(--ink-tertiary)]"}`}>
-                0{index + 1}
-              </p>
-              <Link href={link} className="mt-4 block text-title-md">
-                {name}
-              </Link>
-              <p className="mt-2 font-mono text-hint">{formatEngagement(value)}</p>
-            </li>
-          );
-        })}
-      </ol>
-
-      <ol className="mt-8 divide-y divide-[var(--border-tertiary)]">
-        {rest.map((row, index) => {
+      <ol className="mt-10 divide-y divide-[var(--border-tertiary)] border-t border-[var(--border-tertiary)]">
+        {rows.map((row, index) => {
           const profile = row as ProfileRank;
           const agent = row as AgentRank;
           const isProfile = "username" in row;
+          const stat =
+            board === "profiles"
+              ? engagementLabel(profile)
+              : board === "copies"
+                ? frCount(agent.value, "copie", "copies")
+                : board === "forks"
+                  ? frCount(agent.value, "fork", "forks")
+                  : frCount(agent.value, "j'aime", "j'aime");
           return (
-            <li key={isProfile ? profile.username : agent.slug} className="flex items-baseline justify-between gap-4 py-3">
-              <Link href={isProfile ? `/u/${profile.username}` : `/agents/${agent.slug}`} className="text-chrome">
-                <span className="mr-3 font-mono text-hint text-[var(--ink-tertiary)]">{index + 4}</span>
+            <li key={isProfile ? profile.username : agent.slug} className="flex items-baseline justify-between gap-4 py-4">
+              <Link href={isProfile ? `/u/${profile.username}` : `/agents/${agent.slug}`} className="min-w-0 text-chrome">
+                <span className="mr-3 font-mono text-hint text-[var(--ink-tertiary)]">{String(index + 1).padStart(2, "0")}</span>
                 {isProfile ? profile.username : agent.name}
               </Link>
-              <span className="font-mono text-hint">{formatEngagement(isProfile ? profile.score : agent.value)}</span>
+              <span className="shrink-0 text-right font-mono text-hint text-[var(--ink-secondary)]">{stat}</span>
             </li>
           );
         })}

@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { site } from "@/config/site";
 import type { CurrentUser } from "@/lib/data/types";
-import { initials } from "@/lib/format";
+import { UserAvatar } from "@/components/user-avatar";
 
 export function NavBar({
   configured,
@@ -54,8 +54,8 @@ export function NavBar({
           </Button>
           {configured && user ? (
             <div className="hidden items-center gap-3 md:flex">
-              <Link href={`/u/${user.username}`} className="flex size-8 items-center justify-center rounded-full border border-[var(--border-primary)] text-[10px]" title={user.username}>
-                {initials(user.username)}
+              <Link href={`/u/${user.username}`} title={user.username}>
+                <UserAvatar url={user.avatarUrl} username={user.username} className="size-8 text-[10px]" />
               </Link>
               <form action="/auth/signout" method="post">
                 <button type="submit" className="text-sm text-[var(--ink-secondary)] hover:text-ink">

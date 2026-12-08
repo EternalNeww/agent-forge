@@ -1066,7 +1066,7 @@ ${agentTemplate}`;
 
 export const buildJsonSchema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "https://agenticsfoundry.local/format/schema.json",
+  $id: "https://agenticsfoundry.com/format/schema.json",
   title: "agenticsfoundry/v1.1",
   type: "object",
   required: ["format", "build", "agents", "connections", "triggers", "setup", "example_run"],

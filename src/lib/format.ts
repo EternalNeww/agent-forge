@@ -10,8 +10,13 @@ export function formatCount(value: number) {
   return new Intl.NumberFormat("fr-FR").format(value);
 }
 
-export function formatEngagement(value: number) {
-  return value > 0 ? formatCount(value) : "Nouveau";
+/** French: 0 and 2+ use the plural, 1 uses the singular. */
+export function frCount(count: number, singular: string, plural: string) {
+  return `${formatCount(count)} ${count === 1 ? singular : plural}`;
+}
+
+export function engagementLabel(stats: { copies: number; forks: number; likes: number }) {
+  return `${frCount(stats.copies, "copie", "copies")} · ${frCount(stats.forks, "fork", "forks")} · ${frCount(stats.likes, "j'aime", "j'aime")}`;
 }
 
 export function formatDate(iso: string) {

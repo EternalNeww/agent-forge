@@ -22,7 +22,8 @@ export default function MentionsLegalesPage() {
   const filledCompany = companyFields.filter(({ key }) => legalPublisher.company[key].trim().length > 0);
 
   return (
-    <main className="mx-auto w-full max-w-[720px] px-5 py-12 sm:px-8">
+    <main className="mx-auto w-full max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12">
+      <div className="max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-[-0.03em] text-ink">Mentions légales</h1>
       <p className="mt-2 text-sm text-[var(--ink-secondary)]">
         Site :{" "}
@@ -88,6 +89,7 @@ export default function MentionsLegalesPage() {
           leur exactitude ou de leur usage. Les signalements sont examinés dans la mesure du possible.
         </p>
       </section>
+      </div>
     </main>
   );
 }

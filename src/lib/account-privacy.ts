@@ -27,9 +27,69 @@ const KEEP_TOKENS = new Set([
   "false",
 ]);
 
-function isOpaqueAccountId(token: string) {
+const STRUCTURAL_WORDS = new Set([
+  "account",
+  "accounts",
+  "purpose",
+  "type",
+  "types",
+  "name",
+  "slug",
+  "from",
+  "payload",
+  "condition",
+  "trigger",
+  "triggers",
+  "schedule",
+  "cron",
+  "manual",
+  "events",
+  "model",
+  "setup",
+  "package",
+  "scopes",
+  "content",
+  "description",
+  "summary",
+  "format",
+  "tags",
+  "links",
+  "build",
+  "agents",
+  "connections",
+  "workflow",
+  "skills",
+  "routines",
+  "prompt",
+  "role",
+  "platform",
+  "order",
+  "title",
+  "detail",
+  "timezone",
+  "timing",
+  "theme",
+  "text",
+  "items",
+  "kicker",
+  "hook",
+  "body",
+  "list",
+  "takeaway",
+  "connector",
+  "connecteur",
+  "compte",
+  "null",
+  "true",
+  "false",
+  "none",
+]);
+
+/** Real account ids are opaque tokens, never dictionary words or schema keys. */
+export function isOpaqueAccountId(token: string) {
   if (!/^[A-Za-z0-9]{4,16}$/.test(token)) return false;
-  if (KEEP_TOKENS.has(token.toLowerCase())) return false;
+  const lower = token.toLowerCase();
+  if (KEEP_TOKENS.has(lower) || STRUCTURAL_WORDS.has(lower)) return false;
   if (/^\d+$/.test(token)) return false;
   const hasDigit = /\d/.test(token);
   const hasLetter = /[A-Za-z]/.test(token);
@@ -39,27 +99,42 @@ function isOpaqueAccountId(token: string) {
 }
 
 function remember(found: Map<string, string>, token: string, placeholder: string) {
-  if (!/^[A-Za-z0-9]{3,16}$/.test(token)) return;
-  if (KEEP_TOKENS.has(token.toLowerCase())) return;
-  if (/^(api|mcp|bot)$/i.test(token)) return;
+  if (!isOpaqueAccountId(token)) return;
   if (!found.has(token)) found.set(token, placeholder);
 }
 
-/** Ids named in accounts, connectors, or account_id fields anywhere in the document. */
+/**
+ * Ids named on the same line as Outstand, an account_id field, or parentheses.
+ * Matching stops at the line break so the next YAML key is never captured.
+ */
 export function collectAccountIds(text: string) {
   const found = new Map<string, string>();
-  for (const match of text.matchAll(/\bOutstand\s+([A-Za-z0-9]{3,16})\b/gi)) {
-    remember(found, match[1], "<OUTSTAND_ACCOUNT_ID>");
-  }
-  for (const match of text.matchAll(
-    /\b(?:account_id|accountId|provider_account_id|social_account_id)\s*[:=]\s*["']?([A-Za-z0-9]{3,16})/gi,
-  )) {
-    remember(found, match[1], "<ACCOUNT_ID>");
-  }
-  for (const match of text.matchAll(/\(([A-Za-z0-9]{4,16})\)/g)) {
-    if (isOpaqueAccountId(match[1])) remember(found, match[1], "<ACCOUNT_ID>");
+  for (const line of text.split("\n")) {
+    for (const match of line.matchAll(/\bOutstand[ \t]+([A-Za-z0-9]{4,16})\b/gi)) {
+      remember(found, match[1], "<OUTSTAND_ACCOUNT_ID>");
+    }
+    for (const match of line.matchAll(
+      /\b(?:account_id|accountId|provider_account_id|social_account_id)\s*[:=]\s*["']?([A-Za-z0-9]{4,16})/gi,
+    )) {
+      remember(found, match[1], "<ACCOUNT_ID>");
+    }
+    for (const match of line.matchAll(/\(([A-Za-z0-9]{4,16})\)/g)) {
+      remember(found, match[1], "<ACCOUNT_ID>");
+    }
+    for (const match of line.matchAll(/\b(?:TikTok|Instagram|Threads)[ \t]+([A-Za-z0-9]{4,16})\b/g)) {
+      remember(found, match[1], "<OUTSTAND_ACCOUNT_ID>");
+    }
   }
   return found;
+}
+
+function isStructuralKey(whole: string, offset: number, length: number) {
+  const before = whole.slice(0, offset);
+  const after = whole.slice(offset + length);
+  if (/^\s*:/.test(after) && /(?:^|\n)[ \t]*$/.test(before)) return true;
+  if (whole[offset - 1] === '"' && after.startsWith('":')) return true;
+  if (whole[offset - 1] === "'" && after.startsWith("':")) return true;
+  return false;
 }
 
 function applyKnownIds(text: string, found: Map<string, string>) {
@@ -67,19 +142,29 @@ function applyKnownIds(text: string, found: Map<string, string>) {
   let out = text;
   for (const token of tokens) {
     const placeholder = found.get(token) ?? "<ACCOUNT_ID>";
-    out = out.replace(new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), placeholder);
+    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`\\b${escaped}\\b`, "g"), (match, offset: number, whole: string) => {
+      if (isStructuralKey(whole, offset, match.length)) return match;
+      return placeholder;
+    });
   }
   return out;
 }
 
 function applyGenericPatterns(text: string) {
   return text
-    .replace(/\(\s*Outstand\s+[A-Za-z0-9]{3,16}\s*\)/gi, "(Outstand <OUTSTAND_ACCOUNT_ID>)")
-    .replace(/\bOutstand\s+([A-Za-z0-9]{3,16})\b/g, (full, id: string) => {
-      if (/^(api|mcp|bot)$/i.test(id)) return full;
-      return "Outstand <OUTSTAND_ACCOUNT_ID>";
-    })
-    .replace(/\(([A-Za-z0-9]{4,16})\)/g, (full, id: string) => (isOpaqueAccountId(id) ? "(<ACCOUNT_ID>)" : full));
+    .split("\n")
+    .map((line) =>
+      line
+        .replace(/\(\s*Outstand[ \t]+([A-Za-z0-9]{4,16})[ \t]*\)/gi, (full, id: string) =>
+          isOpaqueAccountId(id) ? "(Outstand <OUTSTAND_ACCOUNT_ID>)" : full,
+        )
+        .replace(/\bOutstand[ \t]+([A-Za-z0-9]{4,16})\b/g, (full, id: string) =>
+          isOpaqueAccountId(id) ? "Outstand <OUTSTAND_ACCOUNT_ID>" : full,
+        )
+        .replace(/\(([A-Za-z0-9]{4,16})\)/g, (full, id: string) => (isOpaqueAccountId(id) ? "(<ACCOUNT_ID>)" : full)),
+    )
+    .join("\n");
 }
 
 /**
@@ -202,6 +287,54 @@ export function routineBlurb(prompt: string, name: string) {
   const short = sentence.length > 180 ? `${sentence.slice(0, 179).trimEnd()}…` : sentence;
   if (short.toLowerCase() === name.trim().toLowerCase()) return "";
   return short;
+}
+
+const PLACEHOLDER = "<OUTSTAND_ACCOUNT_ID>";
+
+/**
+ * Undo a previous redaction that replaced schema keys and the word "account"
+ * with one shared placeholder. Real ids stay masked. Idempotent.
+ */
+export function repairStoredAgentText(text: string) {
+  let out = text.replace(/^([ \t]*)(model|setup|cost):.*À COMPLÉTER.*$/gm, "$1$2: null");
+
+  const lines = out.split("\n");
+  let section = "";
+  for (let index = 0; index < lines.length; index += 1) {
+    const trimmed = lines[index].trim();
+    if (/^(mcp_servers|integrations):/.test(trimmed)) section = "tool";
+    else if (/^connections:/.test(trimmed)) section = "connection";
+    else if (/^triggers:/.test(trimmed)) section = "triggers";
+    else if (/^trigger:/.test(trimmed)) section = "trigger";
+    else if (/^(workflow|setup|example_run|skills|routines|agents|build):/.test(trimmed)) section = "";
+    const keyLine = lines[index].match(/^([ \t]*)<OUTSTAND_ACCOUNT_ID>:(.*)$/);
+    if (!keyLine) continue;
+    const key = section === "connection" || section === "trigger" ? "type" : "purpose";
+    lines[index] = `${keyLine[1]}${key}:${keyLine[2]}`;
+  }
+  out = lines.join("\n");
+
+  out = out.replace(/"<OUTSTAND_ACCOUNT_ID>"(\s*:)/g, '"type"$1');
+  out = out.replace(/\.get\("<OUTSTAND_ACCOUNT_ID>"/g, '.get("type"');
+  out = out.replace(/\(Outstand <OUTSTAND_ACCOUNT_ID> id <OUTSTAND_ACCOUNT_ID>/g, `(Outstand account id ${PLACEHOLDER}`);
+  out = out.replace(
+    /through the Outstand <OUTSTAND_ACCOUNT_ID> on his personal Threads <OUTSTAND_ACCOUNT_ID>/g,
+    "through the Outstand API on his personal Threads account",
+  );
+  out = out.replace(
+    /If Outstand <OUTSTAND_ACCOUNT_ID> errors suggesting the <OUTSTAND_ACCOUNT_ID> is restricted/g,
+    "If Outstand returns errors suggesting the account is restricted",
+  );
+  out = out.replace(/Si Outstand <OUTSTAND_ACCOUNT_ID> une erreur/g, "Si Outstand renvoie une erreur");
+  out = out.replace(/Threads <OUTSTAND_ACCOUNT_ID> got flagged/g, "Threads account got flagged");
+  out = out.replace(/small <OUTSTAND_ACCOUNT_ID>/g, "small account");
+  out = out.replace(/X <OUTSTAND_ACCOUNT_ID> verified/g, "X account verified");
+  out = out.replace(/scheduled on <OUTSTAND_ACCOUNT_ID> for today/g, "scheduled on that account for today");
+  out = out.replace(/per <OUTSTAND_ACCOUNT_ID>/g, "per account");
+  out = out.replace(/tradylist <OUTSTAND_ACCOUNT_ID>/gi, "tradylist account");
+  out = out.replace(/in Outstand <OUTSTAND_ACCOUNT_ID>\./g, "in Outstand account.");
+  out = out.replace(/\bAJAR7\b/g, PLACEHOLDER);
+  return out;
 }
 
 const LEAKED_IDS = ["4T4ti", "INewX", "yE6Pj"];

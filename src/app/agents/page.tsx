@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { AgentCard } from "@/components/agents/agent-card";
+import { AgentCard, agentCardData } from "@/components/agents/agent-card";
 import { AgentFilterSidebar, AgentSearch } from "@/components/agents/agent-filters";
 import { FocusSearch } from "@/components/search-hotkey";
 import { site } from "@/config/site";
 import { listAgents, listTags } from "@/lib/data";
 import type { AgentSort } from "@/lib/data/types";
+import { frCount } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function AgentsPage({
     listAgents({ search, tag, sort }),
     listTags(),
   ]);
-  const countLabel = agents.length > 1 ? `${agents.length} agents` : `${agents.length} agent`;
+  const countLabel = frCount(agents.length, "agent", "agents");
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
@@ -66,7 +67,7 @@ export default async function AgentsPage({
               className="catalogue-in mt-4 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]"
             >
               {agents.map((agent) => (
-                <AgentCard key={agent.id} agent={agent} />
+                <AgentCard key={agent.id} agent={agentCardData(agent)} />
               ))}
             </div>
           )}

@@ -1,6 +1,6 @@
 import { and, arrayContains, eq, gte, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { redactPublishedAgent } from "@/lib/account-privacy";
+import { redactPublishedAgent, repairStoredAgentText } from "@/lib/account-privacy";
 import { acceptsBuildFormat, BUILD_FORMAT, isPartialBuild, parseBuild, type BuildFile } from "@/lib/build-spec";
 import { getDb } from "@/lib/db/client";
 import { agentLinks, agents, copyEvents, likes, reports, users } from "@/lib/db/schema";
@@ -68,12 +68,19 @@ function rowToAgent(
   parent: { slug: string; name: string } | null,
   links: string[],
 ): Agent {
+  const repaired = repairStoredAgentText(row.content);
+  const content = repaired;
+  let build = buildFromRow({ ...row, content }, links);
+  if (repaired !== row.content) {
+    const parsed = parseBuild(repaired);
+    if (parsed.file) build = finishBuild({ ...parsed.file, links: links.length ? links : parsed.file.links });
+  }
   const agent: Agent = {
     id: row.id,
     slug: row.slug,
     name: row.name,
     shortDescription: row.description,
-    longDescription: bodyFromContent(row.content),
+    longDescription: bodyFromContent(content),
     useCase: row.description,
     models: row.models ?? [],
     tools: (row.tools ?? []) as AgentTool[],
@@ -91,7 +98,7 @@ function rowToAgent(
     views: row.views,
     copies: row.copiesCount,
     likes: row.likesCount,
-    content: row.content,
+    content,
     contentHash: row.contentHash,
     license: row.license,
     verified: row.verified,
@@ -102,7 +109,7 @@ function rowToAgent(
     parentName: parent?.name ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-    build: buildFromRow(row, links),
+    build,
   };
   return redactPublishedAgent(agent);
 }
@@ -169,7 +176,9 @@ export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
     ),
   );
   mapped.sort((a, b) => {
-    if (query.sort === "recent") return b.updatedAt.localeCompare(a.updatedAt);
+    const partial = Number(a.build.partial) - Number(b.build.partial);
+    if (partial) return partial;
+    if (query.sort === "recent") return b.updatedAt.localeCompare(a.updatedAt) || a.name.localeCompare(b.name, "fr");
     return (
       b.likes - a.likes ||
       b.copies - a.copies ||
@@ -408,7 +417,7 @@ export async function leaderboard(board: Board, period: Period): Promise<Profile
       current.forks += row.forksValue;
       current.likes += row.likesValue;
       current.copies += row.copiesValue;
-      current.score += row.forksValue + row.likesValue;
+      current.score += row.copiesValue + row.forksValue + row.likesValue;
       byAuthor.set(row.username, current);
     }
     return [...byAuthor.values()]

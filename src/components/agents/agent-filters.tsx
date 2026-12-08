@@ -13,6 +13,35 @@ function buildHref(next: { q?: string; tag?: string; sort?: AgentSort }) {
   return value ? `/agents?${value}` : "/agents";
 }
 
+function TagList({
+  search,
+  tag,
+  sort,
+  tags,
+}: {
+  search: string;
+  tag: string;
+  sort: AgentSort;
+  tags: TagCount[];
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Filtrer par tag">
+      <Link href={buildHref({ q: search, sort })}>
+        <Badge variant={tag ? "outline" : "default"}>Tous</Badge>
+      </Link>
+      {tags.map((item) => (
+        <Link key={item.tag} href={buildHref({ q: search, tag: item.tag, sort })}>
+          <Badge variant={tag === item.tag ? "default" : "outline"}>
+            <span className="size-1 rounded-full bg-current opacity-50" />
+            {item.tag}
+            <span className="font-mono text-[11px] opacity-70">{item.count}</span>
+          </Badge>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function AgentSearch({
   search,
   tag,
@@ -70,20 +99,15 @@ export function AgentFilterSidebar({
         </Button>
       </div>
 
-      <p className="mt-6 font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">Tags</p>
-      <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Filtrer par tag">
-        <Link href={buildHref({ q: search, sort })}>
-          <Badge variant={tag ? "outline" : "default"}>Tous</Badge>
-        </Link>
-        {tags.map((item) => (
-          <Link key={item.tag} href={buildHref({ q: search, tag: item.tag, sort })}>
-            <Badge variant={tag === item.tag ? "default" : "outline"}>
-              <span className="size-1 rounded-full bg-current opacity-50" />
-              {item.tag}
-              <span className="font-mono text-[11px] opacity-70">{item.count}</span>
-            </Badge>
-          </Link>
-        ))}
+      <details className="mt-6 lg:hidden" {...(tag ? { open: true } : {})}>
+        <summary className="cursor-pointer font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">
+          Filtres
+        </summary>
+        <TagList search={search} tag={tag} sort={sort} tags={tags} />
+      </details>
+      <div className="mt-6 hidden lg:block">
+        <p className="font-mono text-hint tracking-[0.1em] text-[var(--ink-tertiary)] uppercase">Tags</p>
+        <TagList search={search} tag={tag} sort={sort} tags={tags} />
       </div>
     </aside>
   );
