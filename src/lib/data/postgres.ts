@@ -62,6 +62,88 @@ function finishBuild(file: BuildFile): BuildFile {
   return { ...file, partial, score: partial ? Math.min(file.score, 80) : file.score };
 }
 
+type CatalogAgentRow = Omit<typeof agents.$inferSelect, "content"> & { content?: string };
+
+const catalogAgentColumns = {
+  id: agents.id,
+  slug: agents.slug,
+  name: agents.name,
+  description: agents.description,
+  contentHash: agents.contentHash,
+  tags: agents.tags,
+  tools: agents.tools,
+  models: agents.models,
+  authorId: agents.authorId,
+  parentId: agents.parentId,
+  copiesCount: agents.copiesCount,
+  forksCount: agents.forksCount,
+  likesCount: agents.likesCount,
+  views: agents.views,
+  verified: agents.verified,
+  suspicious: agents.suspicious,
+  license: agents.license,
+  version: agents.version,
+  category: agents.category,
+  notes: agents.notes,
+  agentsSpec: agents.agentsSpec,
+  integrations: agents.integrations,
+  connections: agents.connections,
+  schedule: agents.schedule,
+  workflow: agents.workflow,
+  setup: agents.setup,
+  exampleRun: agents.exampleRun,
+  skills: agents.skills,
+  routines: agents.routines,
+  completenessScore: agents.completenessScore,
+  createdAt: agents.createdAt,
+  updatedAt: agents.updatedAt,
+};
+
+function rowToCatalogAgent(
+  row: CatalogAgentRow,
+  author: typeof users.$inferSelect,
+  parent: { slug: string; name: string } | null,
+  links: string[],
+): Agent {
+  const build = finishBuild(buildFromRow({ ...row, content: "" } as typeof agents.$inferSelect, links));
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    shortDescription: row.description,
+    longDescription: "",
+    useCase: row.description,
+    models: row.models ?? [],
+    tools: (row.tools ?? []) as AgentTool[],
+    configUrl: null,
+    authorId: row.authorId,
+    author: {
+      id: author.id,
+      username: author.username,
+      avatarUrl: author.avatarUrl,
+      githubId: author.githubId,
+    },
+    tags: row.tags ?? [],
+    stars: row.likesCount,
+    forks: row.forksCount,
+    views: row.views,
+    copies: row.copiesCount,
+    likes: row.likesCount,
+    content: "",
+    contentHash: row.contentHash,
+    license: row.license,
+    verified: row.verified,
+    suspicious: row.suspicious,
+    version: row.version,
+    parentId: row.parentId,
+    parentSlug: parent?.slug ?? null,
+    parentName: parent?.name ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    build,
+  };
+}
+
 function rowToAgent(
   row: typeof agents.$inferSelect,
   author: typeof users.$inferSelect,
@@ -150,6 +232,19 @@ function selectJoined() {
     .leftJoin(parentAgent, eq(agents.parentId, parentAgent.id));
 }
 
+function selectJoinedCatalog() {
+  return db()
+    .select({
+      agent: catalogAgentColumns,
+      author: users,
+      parentSlug: parentAgent.slug,
+      parentName: parentAgent.name,
+    })
+    .from(agents)
+    .innerJoin(users, eq(agents.authorId, users.id))
+    .leftJoin(parentAgent, eq(agents.parentId, parentAgent.id));
+}
+
 export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
   const search = query.search?.trim();
   const tag = query.tag?.trim();
@@ -165,10 +260,10 @@ export async function listAgents(query: AgentListQuery = {}): Promise<Agent[]> {
       ),
     );
   }
-  const rows = await selectJoined().where(filters.length ? and(...filters) : undefined);
+  const rows = await selectJoinedCatalog().where(filters.length ? and(...filters) : undefined);
   const links = await linksByAgent();
   const mapped = rows.map((row) =>
-    rowToAgent(
+    rowToCatalogAgent(
       row.agent,
       row.author,
       row.parentSlug ? { slug: row.parentSlug, name: row.parentName ?? row.parentSlug } : null,

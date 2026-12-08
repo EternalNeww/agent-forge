@@ -18,6 +18,13 @@ function uniqueViolation(error: unknown) {
   return false;
 }
 
+export async function getGithubUser(githubId: string) {
+  const db = getDb();
+  if (!db) return null;
+  const [user] = await db.select().from(users).where(eq(users.githubId, githubId)).limit(1);
+  return user ?? null;
+}
+
 export async function upsertGithubUser(input: {
   githubId: string;
   username: string;

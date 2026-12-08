@@ -8,7 +8,7 @@ import type { AgentSort } from "@/lib/data/types";
 import { frCount } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export const metadata: Metadata = pageMetadata({
   title: "Catalogue",
