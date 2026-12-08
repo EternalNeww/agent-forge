@@ -10,22 +10,14 @@ import {
   publishDraftUrl,
 } from "@/lib/drafts";
 import { hasDatabase } from "@/lib/db/client";
-import { hashIp, requestIp } from "@/lib/ip-hash";
+import { hashIp, requestIp, assertBodySize } from "@/lib/ip-hash";
+import { consumeRateLimit } from "@/lib/rate-limit";
 
-const hits = new Map<string, number[]>();
 const DRAFT_LIMIT = 12;
 const DRAFT_WINDOW_MS = 60 * 60 * 1000;
 
 function draftsApiUrl() {
   return `${site.url.replace(/\/$/, "")}/api/drafts`;
-}
-
-function rateLimit(ipHash: string) {
-  const recent = (hits.get(ipHash) ?? []).filter((time) => Date.now() - time < DRAFT_WINDOW_MS);
-  if (recent.length >= DRAFT_LIMIT) return false;
-  recent.push(Date.now());
-  hits.set(ipHash, recent);
-  return true;
 }
 
 async function readBody(request: Request) {
@@ -52,8 +44,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "PostgreSQL requis pour les brouillons." }, { status: 503 });
   }
 
+  if (!assertBodySize(request, DRAFT_MAX_BYTES)) {
+    return NextResponse.json({ error: `Corps trop lourd (max ${DRAFT_MAX_BYTES} octets).` }, { status: 413 });
+  }
+
   const ipHash = hashIp(requestIp(request));
-  if (!rateLimit(ipHash)) {
+  const allowed = await consumeRateLimit({
+    bucket: "draft:ip",
+    key: ipHash,
+    limit: DRAFT_LIMIT,
+    windowMs: DRAFT_WINDOW_MS,
+  });
+  if (!allowed) {
     return NextResponse.json({ error: "Trop de brouillons envoyés. Réessayez dans une heure." }, { status: 429 });
   }
 

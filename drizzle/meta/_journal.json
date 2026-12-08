@@ -29,6 +29,13 @@
       "when": 1796755800000,
       "tag": "0003_publish_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796759400000,
+      "tag": "0004_rate_limits",
+      "breakpoints": true
     }
   ]
 }

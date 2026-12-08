@@ -4,8 +4,9 @@ import { redactAccountIds } from "@/lib/account-privacy";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAgent, getAgentBySlug, listAgents } from "@/lib/data";
 import { flattenModels, flattenTools, reviewAgentFile, type FileReview } from "@/lib/agent-file";
-import { claimDraft } from "@/lib/drafts";
+import { claimDraft, DRAFT_MAX_BYTES } from "@/lib/drafts";
 import { hasDatabase } from "@/lib/db/client";
+import { consumeRateLimit } from "@/lib/rate-limit";
 
 export type PublishSourceResult =
   | { ok: true; slug: string }
@@ -17,6 +18,9 @@ export async function publishSource(input: {
   parentId: string | null;
   draftId?: string | null;
 }): Promise<PublishSourceResult> {
+  if (input.raw.length > DRAFT_MAX_BYTES) {
+    return { ok: false, error: `Fichier trop lourd (max ${DRAFT_MAX_BYTES} octets).` };
+  }
   const raw = redactAccountIds(input.raw);
   const review = await reviewAgentFile(raw);
   if (review.errors.length || !review.file) {
@@ -38,6 +42,16 @@ export async function publishSource(input: {
 
   const user = await getCurrentUser();
   if (!user?.id) return { ok: false, error: "Connectez-vous pour publier." };
+
+  const publishAllowed = await consumeRateLimit({
+    bucket: "publish:user",
+    key: user.id,
+    limit: 10,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!publishAllowed) {
+    return { ok: false, error: "Trop de publications. Réessayez dans une heure." };
+  }
 
   if (input.parentId) {
     const catalogue = await listAgents();

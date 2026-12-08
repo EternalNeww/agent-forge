@@ -125,6 +125,17 @@ export const reports = pgTable("reports", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    bucket: text("bucket").notNull(),
+    actorKey: text("actor_key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    hits: integer("hits").notNull().default(1),
+  },
+  (table) => [primaryKey({ columns: [table.bucket, table.actorKey, table.windowStart] })],
+);
+
 export const drafts = pgTable(
   "drafts",
   {

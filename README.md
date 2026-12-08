@@ -99,7 +99,7 @@ PORT=3020 pm2 start ecosystem.config.cjs
 pm2 save
 ```
 
-`ecosystem.config.cjs` lance `next start` avec `PORT` (3020 si absent). Nginx proxyfie vers ce port :
+`ecosystem.config.cjs` lance `next start` avec `PORT` (3020 si absent). Nginx proxyfie vers ce port (Next écoute sur `127.0.0.1:3020` uniquement — les limites anti-spam utilisent `X-Real-IP` et la dernière entrée de `X-Forwarded-For`, celle ajoutée par nginx) :
 
 ```nginx
 server {
@@ -107,6 +107,7 @@ server {
     location / {
         proxy_pass http://127.0.0.1:3020;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }

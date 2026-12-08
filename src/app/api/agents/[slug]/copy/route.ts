@@ -2,20 +2,22 @@ import { NextResponse } from "next/server";
 import { redactAccountIds } from "@/lib/account-privacy";
 import { recordCopy } from "@/lib/data";
 import { hashIp, requestIp } from "@/lib/ip-hash";
-
-const hits = new Map<string, number[]>();
+import { consumeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
   const ipHash = hashIp(requestIp(request));
-  const recent = (hits.get(ipHash) ?? []).filter((time) => Date.now() - time < 60_000);
-  if (recent.length >= 20) {
-    return NextResponse.json({ ok: false, error: "Trop de copies. Réessayez dans une minute." }, { status: 429 });
+  const allowed = await consumeRateLimit({
+    bucket: "copy:ip",
+    key: ipHash,
+    limit: 60,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!allowed) {
+    return NextResponse.json({ ok: false, error: "Trop de copies. Réessayez plus tard." }, { status: 429 });
   }
-  recent.push(Date.now());
-  hits.set(ipHash, recent);
 
-  const result = await recordCopy(slug, ipHash);
+  const result = await recordCopy(slug, ipHash, true);
   if (result.ok && result.content) {
     return NextResponse.json({ ...result, content: redactAccountIds(result.content) }, { status: 200 });
   }
