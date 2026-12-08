@@ -67,7 +67,7 @@ npm run build && PORT=3020 npm start
 
 `db:migrate` applique `drizzle/`. `db:seed` insère les 12 agents de démo et leurs auteurs, sans doublon si on le relance.
 
-La publication, les likes et les signalements exigent une session dès que `DATABASE_URL` est défini. Sans session, `/publish` renvoie vers `/auth/login`.
+La publication, les likes et les signalements exigent une session dès que `DATABASE_URL` est défini. Sans session, `/publish` reste ouvert : le message à coller est visible, et le bouton Publier envoie vers `/auth/login`.
 
 ## Pages
 
@@ -79,7 +79,7 @@ La publication, les likes et les signalements exigent une session dès que `DATA
 
 ## Déploiement VPS (Hostinger)
 
-Le script `deploy-simple.sh` reprend le flux du serveur (`/home/admin13/agent-forge`) :
+Le script `deploy-simple.sh` reprend le flux du serveur (`/var/www/agenticsfoundry`, process pm2 `agenticsfoundry`) :
 
 ```bash
 ssh tradylist
@@ -89,7 +89,7 @@ bash deploy-simple.sh
 Étapes manuelles équivalentes :
 
 ```bash
-cd /home/admin13/agent-forge
+cd /var/www/agenticsfoundry
 git pull
 npm install
 # .env.production.local : DATABASE_URL, AUTH_SECRET, AUTH_GITHUB_ID, AUTH_GITHUB_SECRET, AUTH_URL, AUTH_TRUST_HOST
@@ -113,7 +113,7 @@ server {
 }
 ```
 
-Logs : `pm2 logs agent-forge`.
+Logs : `pm2 logs agenticsfoundry`. Une install encore nommée `agent-forge` se déplace avec `bash scripts/migrate-rename-vps.sh`.
 
 Aucun réglage propre à Vercel n'est utilisé (`output: "standalone"` n'est pas activé).
 
@@ -126,6 +126,7 @@ npm run start   # sert le build (respecte PORT)
 npm run lint       # eslint
 npm run db:migrate # applique drizzle/ avec DATABASE_URL
 npm run db:seed    # 12 agents de démo, idempotent
+npm run db:repair-redaction # répare les fiches dont des mots ont été masqués comme des ids
 ```
 
 ## Fichier de config

@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 
 export function hashIp(ip: string) {
-  const salt = process.env.AUTH_SECRET || "agent-forge-copy";
+  const salt = process.env.AUTH_SECRET || "agenticsfoundry-copy";
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }
 

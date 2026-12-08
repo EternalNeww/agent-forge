@@ -7,7 +7,7 @@ const port = process.env.PORT || "3020";
 module.exports = {
   apps: [
     {
-      name: "agent-forge",
+      name: "agenticsfoundry",
       script: "node_modules/next/dist/bin/next",
       args: "start",
       env: {

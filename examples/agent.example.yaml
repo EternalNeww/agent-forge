@@ -19,7 +19,7 @@ tools:
   - name: labels
     type: custom
     description: Proposition de catégorie
-config_url: https://github.com/agent-forge-examples/agent-de-triage
+config_url: https://github.com/EternalNeww/agentics-foundry
 tags:
   - support
   - productivité
