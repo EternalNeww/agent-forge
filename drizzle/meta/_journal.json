@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796495802097,
+      "tag": "0000_thick_gargoyle",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796496607210,
+      "tag": "0001_colorful_nuke",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": 7,
+      "when": 1796590841452,
+      "tag": "0002_eager_adam_warlock",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796755800000,
+      "tag": "0003_publish_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796759400000,
+      "tag": "0004_rate_limits",
+      "breakpoints": true
+    }
+  ]
+}

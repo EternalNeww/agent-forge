@@ -1,15 +1,20 @@
 #!/bin/bash
-# Agent-Forge — Déploiement simple pour VPS Hostinger
+# AgenticsFoundry — Déploiement simple pour VPS Hostinger
 # À lancer après : ssh tradylist
 # Puis : sudo -i (si besoin de root pour Nginx)
 
 set -e
 
-APP_DIR="/home/admin13/agent-forge"
-PORT=3000
+APP_DIR="${APP_DIR:-/var/www/agenticsfoundry}"
+PORT="${PORT:-3020}"
+export PORT
 
 echo "=== Préparation du dossier ==="
-mkdir -p "$APP_DIR"
+if ! mkdir -p "$APP_DIR" 2>/dev/null; then
+  echo "SUDO: sudo mkdir -p $APP_DIR && sudo chown \"\$USER:\$USER\" $APP_DIR"
+  echo "Relancez ce script ensuite."
+  exit 0
+fi
 cd "$APP_DIR"
 
 if [ -d ".git" ]; then
@@ -17,7 +22,7 @@ if [ -d ".git" ]; then
   git pull
 else
   echo "=== Clonage du repo ==="
-  git clone https://github.com/EternalNeww/agent-forge.git .
+  git clone https://github.com/EternalNeww/agentics-foundry.git .
 fi
 
 echo "=== Vérification de Node.js ==="
@@ -30,6 +35,12 @@ fi
 echo "=== Installation des dépendances ==="
 npm install
 
+if [ ! -f .env ]; then
+  echo "=== Pas de .env ==="
+  echo "L'app démarre avec le catalogue mock."
+  echo "Pour PostgreSQL et GitHub : remplir .env.production.local (DATABASE_URL, AUTH_*), puis npm run db:migrate && npm run db:seed."
+fi
+
 echo "=== Build ==="
 npm run build
 
@@ -38,17 +49,16 @@ if ! command -v pm2 &> /dev/null; then
   sudo npm install -g pm2
 fi
 
-echo "=== Démarrage avec PM2 ==="
+echo "=== Démarrage avec PM2 (port $PORT) ==="
 pm2 delete agent-forge 2>/dev/null || true
-pm2 start npm --name "agent-forge" -- start
+pm2 delete agenticsfoundry 2>/dev/null || true
+pm2 start ecosystem.config.cjs
 pm2 save
 
 echo ""
 echo "=== Terminé ==="
-echo "L'app tourne sur le port $PORT"
-echo "Pour voir les logs : pm2 logs agent-forge"
-echo "Pour Nginx (en root) :"
-echo "  sudo nano /etc/nginx/sites-available/agent-forge"
-echo "  (proxy_pass http://127.0.0.1:$PORT;)"
-echo "  sudo ln -s /etc/nginx/sites-available/agent-forge /etc/nginx/sites-enabled/"
+echo "L'app écoute sur le port $PORT (pm2 : agenticsfoundry)."
+echo "Pour voir les logs : pm2 logs agenticsfoundry"
+echo "Pour Nginx (sudo, un fichier par domaine) :"
+echo "  sudo bash scripts/setup-domain.sh VOTRE_DOMAINE vous@exemple.com"
 echo "  sudo nginx -t && sudo systemctl reload nginx"

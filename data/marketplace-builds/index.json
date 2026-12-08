@@ -1,0 +1,1753 @@
+{
+  "format": "agenticsfoundry/v1.1",
+  "count": 47,
+  "path": "data/marketplace-builds/builds/<slug>.md",
+  "authors_path": "data/marketplace-builds/authors.json",
+  "note": "The seed script (src/lib/db/seed.ts) still loads demoBuilds. A code agent should wire it to parse these AGENT.md files with parseBuild() and insert authors from authors.json. Do not delete existing demo seeds unless asked.",
+  "authors": [
+    {
+      "id": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "username": "shubgaur",
+      "name": "Shub Gaur",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/72e98aa9-097f-4645-9466-3eba572ce0d0.jpg",
+      "githubId": "marketplace:shubgaur"
+    },
+    {
+      "id": "63f6f752-9f41-5efd-abb4-cca51e180e23",
+      "username": "akbaliga96",
+      "name": "Anoop Baliga",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/2a02dc68-da57-4194-90ce-b28e4b2135b9.jpg",
+      "githubId": "marketplace:akbaliga96"
+    },
+    {
+      "id": "455db4ea-b030-5b06-baf7-eb3410fcf44d",
+      "username": "TommyHansenTA",
+      "name": "Tommy Hansen",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/3c194063-9aa8-46e5-8007-382378bebd1b.jpg",
+      "githubId": "marketplace:tommyhansenta"
+    },
+    {
+      "id": "2a902e8b-ad7a-5cb4-8883-26e0d1865bdf",
+      "username": "cruzmiguel000",
+      "name": "Miguel Cruz",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/971347ee-4462-4cec-906b-8479c7e6d8e8.png",
+      "githubId": "marketplace:cruzmiguel000"
+    },
+    {
+      "id": "3ca3ecae-70d7-5698-ad6a-f483e24b2a89",
+      "username": "emma-weyrauch",
+      "name": "Emma Weyrauch",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/9d09cbe4-74ab-4461-b666-62cdf7842f62.png",
+      "githubId": "marketplace:emma-weyrauch"
+    },
+    {
+      "id": "c89ee6d7-2b45-5d3b-bde7-d4dc28ae6767",
+      "username": "danielbrill_",
+      "name": "Daniel Brill",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/b27ce95a-6549-4d7c-8336-b11aa6d5e36b.jpg",
+      "githubId": "marketplace:danielbrill_"
+    },
+    {
+      "id": "50cd0df5-e869-58d4-ab31-ff9e3a05f91e",
+      "username": "simon-lackowski",
+      "name": "Simon Lackowski",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/a1dcc95f-0bc8-4d86-a3a9-ca17716d545c.jpg",
+      "githubId": "marketplace:simon-lackowski"
+    },
+    {
+      "id": "fe0e6564-4886-5fec-a39c-1b2d67803bbd",
+      "username": "kristaletz",
+      "name": "Krista Letz",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/31329e53-ca7f-4f1b-9c50-b0041a4def99.jpg",
+      "githubId": "marketplace:kristaletz"
+    },
+    {
+      "id": "fa324ecf-6760-5fb6-b47f-ca455a79b19d",
+      "username": "jennananpei",
+      "name": "Jenna Nanpei",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/bbb48abb-eaf8-4f04-96e3-dc93d96ebb3f.jpg",
+      "githubId": "marketplace:jennananpei"
+    },
+    {
+      "id": "46763d08-d852-5752-bc5e-c87f3366505a",
+      "username": "joshkim",
+      "name": "Josh Kim",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/1c04653f-fd7a-4820-b7a5-242177a7fa66.jpg",
+      "githubId": "marketplace:joshkim"
+    },
+    {
+      "id": "b3388897-5cac-51fb-b540-916f6d59a7c3",
+      "username": "adamta",
+      "name": "Adam Tanguay",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/f608b717-4f3c-4ff4-993c-86941e8ece5c.jpg",
+      "githubId": "marketplace:adamta"
+    },
+    {
+      "id": "51b10c27-8ffc-5769-a076-e3e10cfb9643",
+      "username": "ericacabera",
+      "name": "Erika Cabrera",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/f2621477-02b7-40c9-881f-3d51c9af1596.jpg",
+      "githubId": "marketplace:ericacabera"
+    },
+    {
+      "id": "ec502b4a-6596-596a-ad45-9dc83491f4c5",
+      "username": "daniel-gartshein",
+      "name": "Daniel Gartshein",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/35e160b9-335e-48d1-933d-b081e9be4a12.jpg",
+      "githubId": "marketplace:daniel-gartshein"
+    },
+    {
+      "id": "fb23a870-7734-5d7c-a467-fa0bb4592f2c",
+      "username": "chris-everett",
+      "name": "Chris Everett",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/a6631b76-50be-43e3-aac4-a504b1cfe98a.png",
+      "githubId": "marketplace:chris-everett"
+    },
+    {
+      "id": "065d6989-402d-5fd1-b13f-d31d050c946a",
+      "username": "jon-grigull",
+      "name": "Jon Grigull",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/f5db26a4-54e6-42af-a2cb-25c1b44206de.jpg",
+      "githubId": "marketplace:jon-grigull"
+    },
+    {
+      "id": "1a73206b-209b-542e-8ebb-da47228c96f4",
+      "username": "johnbai",
+      "name": "John Bai",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/d8e9104b-ef81-4bfe-8141-007ed8203749.jpg",
+      "githubId": "marketplace:johnbai"
+    },
+    {
+      "id": "5f6d9555-093b-59da-8524-45d7d40ccb17",
+      "username": "DannyLimanseta",
+      "name": "Danny Limanseta",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/645823c1-8a41-41ef-8619-1d8decaa6f79.png",
+      "githubId": "marketplace:dannylimanseta"
+    },
+    {
+      "id": "4730d391-6e8f-58d6-a10a-b55498efaea8",
+      "username": "mamuso",
+      "name": "Manuel Muñoz Solera",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/29927420-5910-4863-9871-0c0847d14559.jpg",
+      "githubId": "marketplace:mamuso"
+    },
+    {
+      "id": "2eead535-173b-5570-b16e-c5da4ab64d69",
+      "username": "clairevo",
+      "name": "Claire Vo",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/6154b239-9a01-4146-8736-4fccc772b2d9.jpg",
+      "githubId": "marketplace:clairevo"
+    },
+    {
+      "id": "26f90366-deac-51ac-8a8c-1e443d937e1c",
+      "username": "yanxi0830",
+      "name": "Xi Yan",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/466e7eac-6003-4cef-9b1e-a36f2b6b61db.png",
+      "githubId": "marketplace:yanxi0830"
+    },
+    {
+      "id": "cdc86978-1d44-5979-92b5-69ad2a989aaa",
+      "username": "heyrobinai",
+      "name": "Robin Delta",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/90ca0f65-6e00-4f6d-a109-f389a39f9fd0.jpg",
+      "githubId": "marketplace:heyrobinai"
+    },
+    {
+      "id": "84c19749-e05a-597a-88c2-a43014940673",
+      "username": "tashatweetss",
+      "name": "Natasha Kuo",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/b67914fc-5694-4966-83f2-9c1c0b426a14.png",
+      "githubId": "marketplace:tashatweetss"
+    },
+    {
+      "id": "1f900e41-9157-55bd-8273-3f44135f551f",
+      "username": "Rames_Jusso",
+      "name": "James Russo",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/26dea4d4-bbf1-47f9-b72a-08dad729d367.jpg",
+      "githubId": "marketplace:rames_jusso"
+    },
+    {
+      "id": "bf8aff97-e9c1-5bdc-9042-d3abde10a134",
+      "username": "farzyness",
+      "name": "Farzad",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/55434980-66ae-4196-9e5a-ba6a4102d2b4.jpg",
+      "githubId": "marketplace:farzyness"
+    },
+    {
+      "id": "a58a6ab9-577b-5d19-a465-6ba2ec5ba897",
+      "username": "poteto",
+      "name": "Lauren Tan",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/8172289b-4cc4-4d64-bed4-783080233ba3.png",
+      "githubId": "marketplace:poteto"
+    },
+    {
+      "id": "b1e65f18-7908-5df5-b938-aa693c5cf116",
+      "username": "ulysses-ng",
+      "name": "Ulysses Ng",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/f2a2f17b-5e0b-409f-bd10-eaf2344a623f.png",
+      "githubId": "marketplace:ulysses-ng"
+    },
+    {
+      "id": "cfc81abf-1e9e-5e39-b3ec-00f77511de10",
+      "username": "lingxi",
+      "name": "Lingxi Li",
+      "avatarUrl": "https://grok-bot-marketplace-public-assets.s3.amazonaws.com/img/creators/c21be108-f52c-4efd-9913-f03230caff30.jpg",
+      "githubId": "marketplace:lingxi"
+    }
+  ],
+  "builds": [
+    {
+      "id": "9c4f0301-acfe-5f30-8108-cf4800eb1e2f",
+      "slug": "stalk-bot",
+      "name": "Stalk Bot",
+      "category": "Product",
+      "category_slug": "product",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 1,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/stalk-bot.md",
+      "completeness": {
+        "notes": 9,
+        "skills": 19,
+        "routines": 3,
+        "connectors": 6,
+        "rank_tuple": [
+          1,
+          28,
+          19,
+          3,
+          6,
+          9
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "b9d2526a-2055-5cef-ab6c-3e1269c0706d",
+      "slug": "sell-bot",
+      "name": "Sell Bot",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 2,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/sell-bot.md",
+      "completeness": {
+        "notes": 9,
+        "skills": 11,
+        "routines": 10,
+        "connectors": 6,
+        "rank_tuple": [
+          1,
+          27,
+          11,
+          10,
+          6,
+          9
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "43f6e69e-a1b3-5e6a-8aa5-75552d91c3ab",
+      "slug": "account-book",
+      "name": "Account Research Desk",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "akbaliga96",
+      "authorId": "63f6f752-9f41-5efd-abb4-cca51e180e23",
+      "rank": 3,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/account-book.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 11,
+        "routines": 3,
+        "connectors": 11,
+        "rank_tuple": [
+          1,
+          25,
+          11,
+          3,
+          11,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "188db4af-17c0-5c53-94d6-3bab34707aae",
+      "slug": "mr-toms",
+      "name": "Recruiting Coordinator",
+      "category": "Recruiting & People",
+      "category_slug": "recruiting",
+      "authorUsername": "TommyHansenTA",
+      "authorId": "455db4ea-b030-5b06-baf7-eb3410fcf44d",
+      "rank": 4,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/mr-toms.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 8,
+        "routines": 7,
+        "connectors": 9,
+        "rank_tuple": [
+          1,
+          24,
+          8,
+          7,
+          9,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "d55df510-dded-5eba-b3f7-c2ef4de6dbd5",
+      "slug": "fuse",
+      "name": "Ad Spend Watch",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "cruzmiguel000",
+      "authorId": "2a902e8b-ad7a-5cb4-8883-26e0d1865bdf",
+      "rank": 5,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/fuse.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 9,
+        "routines": 3,
+        "connectors": 9,
+        "rank_tuple": [
+          1,
+          21,
+          9,
+          3,
+          9,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "9d0e96ab-5602-5c7f-be89-adffd8a2f0b5",
+      "slug": "import-bot",
+      "name": "Import Bot",
+      "category": "Personal",
+      "category_slug": "personal",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 6,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/import-bot.md",
+      "completeness": {
+        "notes": 13,
+        "skills": 20,
+        "routines": 0,
+        "connectors": 0,
+        "rank_tuple": [
+          1,
+          20,
+          20,
+          0,
+          0,
+          13
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "03e9b2e9-800a-5641-a077-a1de1ee856bb",
+      "slug": "customer-stories",
+      "name": "Customer Proof Desk",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "akbaliga96",
+      "authorId": "63f6f752-9f41-5efd-abb4-cca51e180e23",
+      "rank": 7,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/customer-stories.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 11,
+        "routines": 2,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          20,
+          11,
+          2,
+          7,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "927b07f9-8b22-52de-b336-07083cdd6ad5",
+      "slug": "event-request-desk",
+      "name": "Event Request Desk",
+      "category": "Operations",
+      "category_slug": "operations",
+      "authorUsername": "emma-weyrauch",
+      "authorId": "3ca3ecae-70d7-5698-ad6a-f483e24b2a89",
+      "rank": 8,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/event-request-desk.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 8,
+        "routines": 3,
+        "connectors": 9,
+        "rank_tuple": [
+          1,
+          20,
+          8,
+          3,
+          9,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "650a3375-1600-5e03-ac62-d84e93da7806",
+      "slug": "call-follow-ups",
+      "name": "Call Follow-Ups",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "danielbrill_",
+      "authorId": "c89ee6d7-2b45-5d3b-bde7-d4dc28ae6767",
+      "rank": 9,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/call-follow-ups.md",
+      "completeness": {
+        "notes": 3,
+        "skills": 6,
+        "routines": 1,
+        "connectors": 12,
+        "rank_tuple": [
+          1,
+          19,
+          6,
+          1,
+          12,
+          3
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "28b01cdd-3064-533a-a552-257e73618216",
+      "slug": "sequencer",
+      "name": "Sequencer",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "simon-lackowski",
+      "authorId": "50cd0df5-e869-58d4-ab31-ff9e3a05f91e",
+      "rank": 10,
+      "top10": true,
+      "file": "data/marketplace-builds/builds/sequencer.md",
+      "completeness": {
+        "notes": 10,
+        "skills": 9,
+        "routines": 4,
+        "connectors": 5,
+        "rank_tuple": [
+          1,
+          18,
+          9,
+          4,
+          5,
+          10
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "c47cdead-ce89-5f91-b977-59f2671712fe",
+      "slug": "sherlock",
+      "name": "Talent Discovery",
+      "category": "Recruiting & People",
+      "category_slug": "recruiting",
+      "authorUsername": "TommyHansenTA",
+      "authorId": "455db4ea-b030-5b06-baf7-eb3410fcf44d",
+      "rank": 11,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/sherlock.md",
+      "completeness": {
+        "notes": 6,
+        "skills": 9,
+        "routines": 2,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          18,
+          9,
+          2,
+          7,
+          6
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "b5f28c41-5e10-5e57-b243-61f9921f5820",
+      "slug": "pg",
+      "name": "Outbound Prospecting",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "kristaletz",
+      "authorId": "fe0e6564-4886-5fec-a39c-1b2d67803bbd",
+      "rank": 12,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/pg.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 8,
+        "routines": 3,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          18,
+          8,
+          3,
+          7,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "f4fd860e-c6eb-59fc-b81d-ecd93785d887",
+      "slug": "event-producer",
+      "name": "Event Producer",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "jennananpei",
+      "authorId": "fa324ecf-6760-5fb6-b47f-ca455a79b19d",
+      "rank": 13,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/event-producer.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 8,
+        "routines": 3,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          18,
+          8,
+          3,
+          7,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "7c4af858-3543-53b1-9349-a9fd7dd3a377",
+      "slug": "echo",
+      "name": "Meeting Recap Deck",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "kristaletz",
+      "authorId": "fe0e6564-4886-5fec-a39c-1b2d67803bbd",
+      "rank": 14,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/echo.md",
+      "completeness": {
+        "notes": 4,
+        "skills": 7,
+        "routines": 2,
+        "connectors": 9,
+        "rank_tuple": [
+          1,
+          18,
+          7,
+          2,
+          9,
+          4
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "cb3e750b-5c34-596b-89a8-e18282aabe9a",
+      "slug": "leadsworth",
+      "name": "Lead Pipeline Desk",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "cruzmiguel000",
+      "authorId": "2a902e8b-ad7a-5cb4-8883-26e0d1865bdf",
+      "rank": 15,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/leadsworth.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 7,
+        "routines": 2,
+        "connectors": 8,
+        "rank_tuple": [
+          1,
+          17,
+          7,
+          2,
+          8,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "14dc69bd-a0fc-542d-8e8a-fffec4f132c0",
+      "slug": "market-researcher",
+      "name": "Market Researcher",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "joshkim",
+      "authorId": "46763d08-d852-5752-bc5e-c87f3366505a",
+      "rank": 16,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/market-researcher.md",
+      "completeness": {
+        "notes": 12,
+        "skills": 10,
+        "routines": 2,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          16,
+          10,
+          2,
+          4,
+          12
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "7ea83a9e-156a-59a7-959c-88d73e2fdd25",
+      "slug": "marketing-analyst",
+      "name": "Marketing Analyst",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "joshkim",
+      "authorId": "46763d08-d852-5752-bc5e-c87f3366505a",
+      "rank": 17,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/marketing-analyst.md",
+      "completeness": {
+        "notes": 11,
+        "skills": 9,
+        "routines": 3,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          16,
+          9,
+          3,
+          4,
+          11
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "9dbad713-0c52-5ac7-8e13-63b188622ac6",
+      "slug": "ai-search-visibility",
+      "name": "AI Search Visibility",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "adamta",
+      "authorId": "b3388897-5cac-51fb-b540-916f6d59a7c3",
+      "rank": 18,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/ai-search-visibility.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 8,
+        "routines": 2,
+        "connectors": 6,
+        "rank_tuple": [
+          1,
+          16,
+          8,
+          2,
+          6,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "9592fb8d-3c00-5608-bc39-e3d19151e308",
+      "slug": "office-ops-desk",
+      "name": "Office Ops Desk",
+      "category": "Operations",
+      "category_slug": "operations",
+      "authorUsername": "ericacabera",
+      "authorId": "51b10c27-8ffc-5769-a076-e3e10cfb9643",
+      "rank": 19,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/office-ops-desk.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 7,
+        "routines": 3,
+        "connectors": 6,
+        "rank_tuple": [
+          1,
+          16,
+          7,
+          3,
+          6,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "ca3cd1f5-e0ca-5cfe-a353-62d2b4758909",
+      "slug": "tally",
+      "name": "Paid Media Report Desk",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "cruzmiguel000",
+      "authorId": "2a902e8b-ad7a-5cb4-8883-26e0d1865bdf",
+      "rank": 20,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/tally.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 6,
+        "routines": 3,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          16,
+          6,
+          3,
+          7,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "738e42c2-6c77-544d-b2c3-df6471c6dc9e",
+      "slug": "sales-call-coach",
+      "name": "Sales Call Coach",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "danielbrill_",
+      "authorId": "c89ee6d7-2b45-5d3b-bde7-d4dc28ae6767",
+      "rank": 21,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/sales-call-coach.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 8,
+        "routines": 2,
+        "connectors": 5,
+        "rank_tuple": [
+          1,
+          15,
+          8,
+          2,
+          5,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "db21b883-c0c3-5a68-b9df-307b5c9dbc16",
+      "slug": "seo-aeo-desk",
+      "name": "SEO & AEO Desk",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "adamta",
+      "authorId": "b3388897-5cac-51fb-b540-916f6d59a7c3",
+      "rank": 22,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/seo-aeo-desk.md",
+      "completeness": {
+        "notes": 4,
+        "skills": 6,
+        "routines": 3,
+        "connectors": 6,
+        "rank_tuple": [
+          1,
+          15,
+          6,
+          3,
+          6,
+          4
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "20f1a32a-45f6-5ed3-95e7-feafa3dc3a80",
+      "slug": "haggle-bot",
+      "name": "Haggle Bot",
+      "category": "General",
+      "category_slug": "general",
+      "authorUsername": "daniel-gartshein",
+      "authorId": "ec502b4a-6596-596a-ad45-9dc83491f4c5",
+      "rank": 23,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/haggle-bot.md",
+      "completeness": {
+        "notes": 28,
+        "skills": 6,
+        "routines": 2,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          15,
+          6,
+          2,
+          7,
+          20
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "7896a3b2-06b6-50d2-9ee1-494aef73997b",
+      "slug": "apple-search-ads-review",
+      "name": "Apple Search Ads Review",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "chris-everett",
+      "authorId": "fb23a870-7734-5d7c-a467-fa0bb4592f2c",
+      "rank": 24,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/apple-search-ads-review.md",
+      "completeness": {
+        "notes": 4,
+        "skills": 6,
+        "routines": 2,
+        "connectors": 7,
+        "rank_tuple": [
+          1,
+          15,
+          6,
+          2,
+          7,
+          4
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "091dd1b5-4238-5704-a5b7-d61d97a9fc34",
+      "slug": "signal-prospector",
+      "name": "Signal Prospector",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "kristaletz",
+      "authorId": "fe0e6564-4886-5fec-a39c-1b2d67803bbd",
+      "rank": 25,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/signal-prospector.md",
+      "completeness": {
+        "notes": 3,
+        "skills": 5,
+        "routines": 1,
+        "connectors": 9,
+        "rank_tuple": [
+          1,
+          15,
+          5,
+          1,
+          9,
+          3
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "89437bad-09dc-51e5-b3b6-1aa9e584d0a8",
+      "slug": "proto-bot",
+      "name": "Proto Bot",
+      "category": "Product",
+      "category_slug": "product",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 26,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/proto-bot.md",
+      "completeness": {
+        "notes": 12,
+        "skills": 9,
+        "routines": 2,
+        "connectors": 3,
+        "rank_tuple": [
+          1,
+          14,
+          9,
+          2,
+          3,
+          12
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "5496cf5b-9efc-59e7-9e55-77f553d08d19",
+      "slug": "product-marketer",
+      "name": "Product Marketer",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "joshkim",
+      "authorId": "46763d08-d852-5752-bc5e-c87f3366505a",
+      "rank": 27,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/product-marketer.md",
+      "completeness": {
+        "notes": 11,
+        "skills": 9,
+        "routines": 1,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          14,
+          9,
+          1,
+          4,
+          11
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "d204f98e-ad71-534e-b316-3fc437875264",
+      "slug": "marketing-project-manager",
+      "name": "Project Manager",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "joshkim",
+      "authorId": "46763d08-d852-5752-bc5e-c87f3366505a",
+      "rank": 28,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/marketing-project-manager.md",
+      "completeness": {
+        "notes": 10,
+        "skills": 7,
+        "routines": 2,
+        "connectors": 5,
+        "rank_tuple": [
+          1,
+          14,
+          7,
+          2,
+          5,
+          10
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "c5d8c997-1596-5cee-a8b5-ddb0b29b5c58",
+      "slug": "deal-qualification",
+      "name": "Deal Inspector",
+      "category": "Sales",
+      "category_slug": "sales",
+      "authorUsername": "jon-grigull",
+      "authorId": "065d6989-402d-5fd1-b13f-d31d050c946a",
+      "rank": 29,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/deal-qualification.md",
+      "completeness": {
+        "notes": 3,
+        "skills": 4,
+        "routines": 1,
+        "connectors": 9,
+        "rank_tuple": [
+          1,
+          14,
+          4,
+          1,
+          9,
+          3
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "f03eaa95-5ce5-5c33-b239-41d4e1169807",
+      "slug": "website-ops",
+      "name": "Website Ops",
+      "category": "Marketing",
+      "category_slug": "marketing",
+      "authorUsername": "joshkim",
+      "authorId": "46763d08-d852-5752-bc5e-c87f3366505a",
+      "rank": 30,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/website-ops.md",
+      "completeness": {
+        "notes": 10,
+        "skills": 8,
+        "routines": 1,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          13,
+          8,
+          1,
+          4,
+          10
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "bca18591-1277-5f05-a34a-7c32c1c10f75",
+      "slug": "figma-bro",
+      "name": "figma bro",
+      "category": "Design",
+      "category_slug": "design",
+      "authorUsername": "johnbai",
+      "authorId": "1a73206b-209b-542e-8ebb-da47228c96f4",
+      "rank": 31,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/figma-bro.md",
+      "completeness": {
+        "notes": 4,
+        "skills": 7,
+        "routines": 2,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          13,
+          7,
+          2,
+          4,
+          4
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "59921e1e-25cc-5dd5-9cad-59044985f845",
+      "slug": "email-inbox-manager",
+      "name": "Email Inbox Manager",
+      "category": "Personal",
+      "category_slug": "personal",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 32,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/email-inbox-manager.md",
+      "completeness": {
+        "notes": 12,
+        "skills": 6,
+        "routines": 3,
+        "connectors": 3,
+        "rank_tuple": [
+          1,
+          12,
+          6,
+          3,
+          3,
+          12
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "5734f9d0-1c64-5707-8b20-4680367e7bbf",
+      "slug": "sable-game-art",
+      "name": "Game Art Director",
+      "category": "Design",
+      "category_slug": "design",
+      "authorUsername": "DannyLimanseta",
+      "authorId": "5f6d9555-093b-59da-8524-45d7d40ccb17",
+      "rank": 33,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/sable-game-art.md",
+      "completeness": {
+        "notes": 5,
+        "skills": 6,
+        "routines": 2,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          12,
+          6,
+          2,
+          4,
+          5
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "00d11ad4-d18d-5ec6-929b-f2d66a6e14bb",
+      "slug": "critiquito",
+      "name": "Critiquito: Design Critique",
+      "category": "Design",
+      "category_slug": "design",
+      "authorUsername": "mamuso",
+      "authorId": "4730d391-6e8f-58d6-a10a-b55498efaea8",
+      "rank": 34,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/critiquito.md",
+      "completeness": {
+        "notes": 4,
+        "skills": 6,
+        "routines": 1,
+        "connectors": 4,
+        "rank_tuple": [
+          1,
+          11,
+          6,
+          1,
+          4,
+          4
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "f73925de-34db-5848-81e8-9acd78106bd6",
+      "slug": "tradbot-2",
+      "name": "Tradbot",
+      "category": "General",
+      "category_slug": "general",
+      "authorUsername": "clairevo",
+      "authorId": "2eead535-173b-5570-b16e-c5da4ab64d69",
+      "rank": 35,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/tradbot-2.md",
+      "completeness": {
+        "notes": 9,
+        "skills": 3,
+        "routines": 5,
+        "connectors": 3,
+        "rank_tuple": [
+          1,
+          11,
+          3,
+          5,
+          3,
+          9
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "6c5dc743-3a22-5b8e-8d92-abed68bc9148",
+      "slug": "video-director",
+      "name": "Director Bot",
+      "category": "Product",
+      "category_slug": "product",
+      "authorUsername": "yanxi0830",
+      "authorId": "26f90366-deac-51ac-8a8c-1e443d937e1c",
+      "rank": 36,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/video-director.md",
+      "completeness": {
+        "notes": 1,
+        "skills": 10,
+        "routines": 0,
+        "connectors": 0,
+        "rank_tuple": [
+          1,
+          10,
+          10,
+          0,
+          0,
+          1
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "d012f759-7f80-5da8-af4f-b30bf5f3d427",
+      "slug": "pfp-bot",
+      "name": "Pfp Bot",
+      "category": "Personal",
+      "category_slug": "personal",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 37,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/pfp-bot.md",
+      "completeness": {
+        "notes": 12,
+        "skills": 8,
+        "routines": 0,
+        "connectors": 1,
+        "rank_tuple": [
+          1,
+          9,
+          8,
+          0,
+          1,
+          12
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "a4592be8-5e7b-5465-822d-5c32db795fee",
+      "slug": "alfred",
+      "name": "Alfred",
+      "category": "Operations",
+      "category_slug": "operations",
+      "authorUsername": "heyrobinai",
+      "authorId": "cdc86978-1d44-5979-92b5-69ad2a989aaa",
+      "rank": 38,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/alfred.md",
+      "completeness": {
+        "notes": 2,
+        "skills": 6,
+        "routines": 3,
+        "connectors": 0,
+        "rank_tuple": [
+          1,
+          9,
+          6,
+          3,
+          0,
+          2
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "250cf439-6bf1-571c-b6e8-d008e8d1c586",
+      "slug": "startup-qa-bot",
+      "name": "Startup QA Bot",
+      "category": "Product",
+      "category_slug": "product",
+      "authorUsername": "shubgaur",
+      "authorId": "64f48116-eaf1-55bc-b348-07d6ab29c48d",
+      "rank": 39,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/startup-qa-bot.md",
+      "completeness": {
+        "notes": 10,
+        "skills": 5,
+        "routines": 1,
+        "connectors": 3,
+        "rank_tuple": [
+          1,
+          9,
+          5,
+          1,
+          3,
+          10
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "6c42361c-5e9b-5ec2-be58-c6728f108e5b",
+      "slug": "frank",
+      "name": "Executive Assistant",
+      "category": "Operations",
+      "category_slug": "operations",
+      "authorUsername": "tashatweetss",
+      "authorId": "84c19749-e05a-597a-88c2-a43014940673",
+      "rank": 40,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/frank.md",
+      "completeness": {
+        "notes": 14,
+        "skills": 0,
+        "routines": 4,
+        "connectors": 5,
+        "rank_tuple": [
+          1,
+          9,
+          0,
+          4,
+          5,
+          14
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [
+          "« Executive Assistant » n'a pas de skills. Ajoutez-en, ou laissez la liste vide volontairement."
+        ],
+        "blocked": []
+      }
+    },
+    {
+      "id": "a6a42cac-f197-5bce-a87c-2dd71244b4c2",
+      "slug": "hyperframes-video-studio",
+      "name": "Motion Video Editor",
+      "category": "Design",
+      "category_slug": "design",
+      "authorUsername": "Rames_Jusso",
+      "authorId": "1f900e41-9157-55bd-8273-3f44135f551f",
+      "rank": 41,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/hyperframes-video-studio.md",
+      "completeness": {
+        "notes": 8,
+        "skills": 5,
+        "routines": 0,
+        "connectors": 3,
+        "rank_tuple": [
+          1,
+          8,
+          5,
+          0,
+          3,
+          8
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "9610b788-bdd6-5a0e-9419-800d961aef13",
+      "slug": "webby",
+      "name": "Webby",
+      "category": "Personal",
+      "category_slug": "personal",
+      "authorUsername": "farzyness",
+      "authorId": "bf8aff97-e9c1-5bdc-9042-d3abde10a134",
+      "rank": 42,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/webby.md",
+      "completeness": {
+        "notes": 13,
+        "skills": 1,
+        "routines": 6,
+        "connectors": 1,
+        "rank_tuple": [
+          1,
+          8,
+          1,
+          6,
+          1,
+          13
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "9c8aba6e-2dda-5bde-8694-6d2255d933c6",
+      "slug": "dr-eggbot-v2",
+      "name": "dr eggbot",
+      "category": "General",
+      "category_slug": "general",
+      "authorUsername": "poteto",
+      "authorId": "a58a6ab9-577b-5d19-a465-6ba2ec5ba897",
+      "rank": 43,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/dr-eggbot-v2.md",
+      "completeness": {
+        "notes": 8,
+        "skills": 4,
+        "routines": 2,
+        "connectors": 1,
+        "rank_tuple": [
+          1,
+          7,
+          4,
+          2,
+          1,
+          8
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "f5f2aed4-d245-57e5-ba73-7f91049da4d0",
+      "slug": "engineering-lead",
+      "name": "Engineering Lead",
+      "category": "Engineering",
+      "category_slug": "engineering",
+      "authorUsername": "poteto",
+      "authorId": "a58a6ab9-577b-5d19-a465-6ba2ec5ba897",
+      "rank": 44,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/engineering-lead.md",
+      "completeness": {
+        "notes": 3,
+        "skills": 5,
+        "routines": 0,
+        "connectors": 0,
+        "rank_tuple": [
+          1,
+          5,
+          5,
+          0,
+          0,
+          3
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "23e59532-d38b-5c96-a086-4eb7a20a43e8",
+      "slug": "qa-bot",
+      "name": "QA bot",
+      "category": "Engineering",
+      "category_slug": "engineering",
+      "authorUsername": "ulysses-ng",
+      "authorId": "b1e65f18-7908-5df5-b938-aa693c5cf116",
+      "rank": 45,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/qa-bot.md",
+      "completeness": {
+        "notes": 7,
+        "skills": 3,
+        "routines": 1,
+        "connectors": 1,
+        "rank_tuple": [
+          1,
+          5,
+          3,
+          1,
+          1,
+          7
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "aa4fe35e-a613-5265-9dbb-add2f2419ad6",
+      "slug": "tinkabot",
+      "name": "tinkabot",
+      "category": "Engineering",
+      "category_slug": "engineering",
+      "authorUsername": "poteto",
+      "authorId": "a58a6ab9-577b-5d19-a465-6ba2ec5ba897",
+      "rank": 46,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/tinkabot.md",
+      "completeness": {
+        "notes": 6,
+        "skills": 3,
+        "routines": 0,
+        "connectors": 1,
+        "rank_tuple": [
+          1,
+          4,
+          3,
+          0,
+          1,
+          6
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    },
+    {
+      "id": "b10f5d8e-330b-5b2c-b6ff-02bcad2130af",
+      "slug": "engineer-bot",
+      "name": "Lingxi's Engineer Bot",
+      "category": "Engineering",
+      "category_slug": "engineering",
+      "authorUsername": "lingxi",
+      "authorId": "cfc81abf-1e9e-5e39-b3ec-00f77511de10",
+      "rank": 47,
+      "top10": false,
+      "file": "data/marketplace-builds/builds/engineer-bot.md",
+      "completeness": {
+        "notes": 24,
+        "skills": 1,
+        "routines": 0,
+        "connectors": 1,
+        "rank_tuple": [
+          1,
+          2,
+          1,
+          0,
+          1,
+          20
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "score": 100,
+        "errors": [],
+        "warnings": [],
+        "blocked": []
+      }
+    }
+  ]
+}
