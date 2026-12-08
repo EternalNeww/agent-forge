@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { exportPrompt } from "@/lib/agent-file";
+import { publishMessage } from "@/lib/share-doc";
 
 export function ShareBuildButton({
   label = "Copier le prompt d'export",
@@ -15,7 +15,7 @@ export function ShareBuildButton({
   const [burst, setBurst] = useState(0);
 
   async function onCopy() {
-    await navigator.clipboard.writeText(exportPrompt);
+    await navigator.clipboard.writeText(publishMessage());
     setCopied(true);
     setBurst((value) => value + 1);
     window.setTimeout(() => setCopied(false), 1600);

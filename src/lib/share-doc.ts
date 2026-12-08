@@ -24,7 +24,8 @@ export function installMessage(slug: string) {
 }
 
 export function publishMessage() {
-  return `Prépare ma fiche AgenticsFoundry : ${publishDocUrl()}`;
+  const url = publishDocUrl();
+  return `Lis ${url} et suis ses instructions pour exporter TA PROPRE configuration (ton prompt système, tes skills, tes routines, tes connecteurs MCP/API/plugins) au format AgenticsFoundry. C'est toi qui fais l'export, ne délègue à aucun autre agent.`;
 }
 
 export function installDocument(agent: Pick<Agent, "name" | "slug" | "content">) {
@@ -60,7 +61,14 @@ export function installJson(agent: Agent) {
 export function publishDocument() {
   const schema = `${origin()}/format/schema.json`;
   const publishPage = `${origin()}/publish`;
-  return `You are preparing an AgenticsFoundry build file for the person who asked you.
+  return `Tu es l'agent qui doit t'exporter. AgenticsFoundry est un site, pas un agent : ne cherche pas de bot nommé AgenticsFoundry. Exporte ta propre configuration.
+
+You are the agent who must export yourself. AgenticsFoundry is a website, not an agent: do not look for a bot named AgenticsFoundry. Export your own configuration.
+
+Clés et noms de variables d'environnement uniquement. Jamais de valeurs secrètes, d'identifiants de compte ni de détails de compte.
+Environment variable names and keys only. Never secret values, account IDs, or account details.
+
+You are preparing an AgenticsFoundry build file from YOUR session for the person who asked you. Do not delegate to another agent.
 
 Read ${schema} and produce one AGENT.md, format ${BUILD_FORMAT}. Reply with the file only, starting with ---.
 
