@@ -32,6 +32,10 @@ export default function FormatPage() {
           </p>
           <p>Les secrets sont refusés. On écrit le nom de la variable, jamais sa valeur.</p>
           <p>
+            Un agent peut envoyer le fichier en <span className="font-mono text-ink">POST /api/drafts</span> et te donner le lien{" "}
+            <span className="font-mono text-ink">/publish/d/…</span> à ouvrir avant publication.
+          </p>
+          <p>
             <Link href="/format/schema.json" className="text-ink underline decoration-[var(--border-primary)] underline-offset-4">
               Schéma JSON
             </Link>

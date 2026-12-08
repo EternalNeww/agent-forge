@@ -15,16 +15,24 @@ export function PastePublisher({
   configured,
   signedIn,
   initialText,
+  initialReview = null,
   parent,
+  draftId = null,
+  loginNext = "/publish",
+  showAgentLinkStep = true,
 }: {
   configured: boolean;
   signedIn: boolean;
   initialText: string;
+  initialReview?: FileReview | null;
   parent: { id: string; name: string; slug: string } | null;
+  draftId?: string | null;
+  loginNext?: string;
+  showAgentLinkStep?: boolean;
 }) {
   const router = useRouter();
   const [text, setText] = useState(initialText);
-  const [review, setReview] = useState<FileReview | null>(null);
+  const [review, setReview] = useState<FileReview | null>(initialReview);
   const [confirm, setConfirm] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -48,7 +56,12 @@ export function PastePublisher({
   async function onPublish() {
     setPending(true);
     setMessage(null);
-    const result = await publishSource({ raw: text, confirmWarnings: confirm, parentId: parent?.id ?? null });
+    const result = await publishSource({
+      raw: text,
+      confirmWarnings: confirm,
+      parentId: parent?.id ?? null,
+      draftId: draftId ?? null,
+    });
     setPending(false);
     if (!result.ok) {
       setMessage(result.error);
@@ -77,18 +90,22 @@ export function PastePublisher({
           </p>
         ) : null}
 
-        <section className="space-y-3">
-          <h2 className="text-base font-semibold text-ink">1. Donne ce lien à ton agent</h2>
-          <p className="max-w-xl text-sm text-[var(--ink-secondary)]">
-            Il lit publier.md, inspecte sa session, et te rend le fichier.
-          </p>
-          <p className="max-w-xl break-all font-mono text-sm text-ink">{publishMessage()}</p>
-          <CopyInstallButton text={publishMessage()} label="Copier le message" copiedLabel="Message copié" className="h-11 px-5" />
-          <p className="text-sm text-[var(--ink-secondary)]">Colle-le à ton agent.</p>
-        </section>
+        {showAgentLinkStep ? (
+          <section className="space-y-3">
+            <h2 className="text-base font-semibold text-ink">1. Donne ce lien à ton agent</h2>
+            <p className="max-w-xl text-sm text-[var(--ink-secondary)]">
+              Il lit publier.md, inspecte sa session, puis t&apos;envoie un lien ou le fichier.
+            </p>
+            <p className="max-w-xl break-all font-mono text-sm text-ink">{publishMessage()}</p>
+            <CopyInstallButton text={publishMessage()} label="Copier le message" copiedLabel="Message copié" className="h-11 px-5" />
+            <p className="text-sm text-[var(--ink-secondary)]">Colle-le à ton agent.</p>
+          </section>
+        ) : null}
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-ink">2. Colle le résultat</h2>
+          <h2 className="text-base font-semibold text-ink">
+            {showAgentLinkStep ? "2. Ton agent te donne un lien, ou colle le résultat" : "Fiche reçue"}
+          </h2>
           <textarea
             value={text}
             onChange={(event) => void parse(event.target.value)}
@@ -146,7 +163,7 @@ export function PastePublisher({
             </Button>
           ) : (
             <Button asChild className="h-11 px-5">
-              <Link href={`/auth/login?next=${encodeURIComponent(parent ? `/publish?fork=${parent.slug}` : "/publish")}`}>
+              <Link href={`/auth/login?next=${encodeURIComponent(loginNext)}`}>
                 Se connecter pour publier
               </Link>
             </Button>

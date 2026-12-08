@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/account-privacy.test.ts src/lib/format.test.ts",
+    "test": "tsx --test src/lib/account-privacy.test.ts src/lib/format.test.ts src/lib/drafts.test.ts",
     "db:repair-redaction": "tsx scripts/fix-bang-redaction.ts",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed": "tsx src/lib/db/seed.ts"

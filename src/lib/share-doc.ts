@@ -90,7 +90,14 @@ Export everything you actually have:
 - example_run: one real input and the output you produce.
 - links: slugs of other AgenticsFoundry builds, or [].
 
-Validate the file against ${schema} before you finish. Then tell the person to paste it on ${publishPage}.
+Validate the file against ${schema} before you finish.
+
+If you can send HTTP requests, POST the finished AGENT.md to ${origin()}/api/drafts with Content-Type: text/markdown (body = raw file) or application/json {"content":"..."}. Give the person only the url from the response (and one follow-up question if needed). Nothing is published until they open that link and click Publier after GitHub login. If you cannot POST, reply with the full file as today for copy-paste on ${publishPage}.
+
+Example:
+curl -sS -X POST '${origin()}/api/drafts' \\
+  -H 'Content-Type: text/markdown' \\
+  --data-binary @AGENT.md
 `;
 }
 

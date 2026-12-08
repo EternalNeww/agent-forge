@@ -4,6 +4,7 @@ import { redactAccountIds } from "@/lib/account-privacy";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAgent, getAgentBySlug, listAgents } from "@/lib/data";
 import { flattenModels, flattenTools, reviewAgentFile, type FileReview } from "@/lib/agent-file";
+import { claimDraft } from "@/lib/drafts";
 import { hasDatabase } from "@/lib/db/client";
 
 export type PublishSourceResult =
@@ -14,6 +15,7 @@ export async function publishSource(input: {
   raw: string;
   confirmWarnings: boolean;
   parentId: string | null;
+  draftId?: string | null;
 }): Promise<PublishSourceResult> {
   const raw = redactAccountIds(input.raw);
   const review = await reviewAgentFile(raw);
@@ -70,6 +72,7 @@ export async function publishSource(input: {
       },
       user.id,
     );
+    if (input.draftId) await claimDraft(input.draftId, user.id);
     return { ok: true, slug: agent.slug };
   } catch (error) {
     const code =

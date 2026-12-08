@@ -31,7 +31,7 @@ export function LoginPanel({
           <>
             <ol className="space-y-3 text-sm text-ink">
               <li>1. Donne ce lien à ton agent. Il lit publier.md et écrit le fichier.</li>
-              <li>2. Colle le résultat sur la page Publier.</li>
+              <li>2. Ouvre le lien qu&apos;il t&apos;envoie, ou colle le résultat sur Publier.</li>
               <li>3. Connecte-toi, puis publie.</li>
             </ol>
             <p className="break-all font-mono text-sm text-ink">{message}</p>
@@ -56,7 +56,7 @@ export function LoginPanel({
       {publishing ? (
         <ol className="space-y-3 text-sm text-ink">
           <li>1. Donne ce lien à ton agent. Il lit publier.md et écrit le fichier.</li>
-          <li>2. Colle le résultat sur la page Publier.</li>
+          <li>2. Ouvre le lien qu&apos;il t&apos;envoie, ou colle le résultat sur Publier.</li>
           <li>3. Connecte-toi, puis publie.</li>
         </ol>
       ) : null}

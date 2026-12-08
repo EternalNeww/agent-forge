@@ -124,3 +124,17 @@ export const reports = pgTable("reports", {
   reason: text("reason").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const drafts = pgTable(
+  "drafts",
+  {
+    id: text("id").primaryKey(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    claimedBy: uuid("claimed_by").references(() => users.id, { onDelete: "set null" }),
+    ipHash: text("ip_hash"),
+  },
+  (table) => [index("drafts_expires_at_idx").on(table.expiresAt)],
+);
