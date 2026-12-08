@@ -35,7 +35,7 @@ export function NavBar({
   ];
 
   return (
-    <header className={`sticky top-0 z-40 bg-canvas/80 backdrop-blur-md ${scrolled ? "border-b border-[var(--border-tertiary)]" : "border-b border-transparent"}`}>
+    <header className={`sticky top-0 z-50 bg-canvas/80 backdrop-blur-md ${scrolled ? "border-b border-[var(--border-tertiary)]" : "border-b border-transparent"}`}>
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
         <Link href="/" className="text-base font-semibold tracking-[-0.03em] text-ink">
           {site.name}

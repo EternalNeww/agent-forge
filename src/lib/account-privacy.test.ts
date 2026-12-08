@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { redactAccountIds, redactPublishedAgent, repairStoredAgentText } from "@/lib/account-privacy";
+import {
+  redactAccountIds,
+  redactPublishedAgent,
+  repairStoredAgentText,
+  serviceNeeds,
+} from "@/lib/account-privacy";
 import { parseBuild, type BuildFile } from "@/lib/build-spec";
 import { installDocument } from "@/lib/share-doc";
 
@@ -242,5 +247,52 @@ JSON: {"<OUTSTAND_ACCOUNT_ID>":"hook"}
     assert.equal(once.includes("À COMPLÉTER"), false);
     assert.match(once, /\{"type":"hook"\}/);
     assert.match(once, /model: null/);
+  });
+});
+
+describe("service needs", () => {
+  it("labels integrations as connecteur and accounts as compte", () => {
+    const build = {
+      agents: [
+        {
+          id: "desk",
+          name: "Desk",
+          role: "writer",
+          platform: "Cursor",
+          model: null,
+          skills: [],
+          instructions: "Instructions assez longues pour l'aperçu.",
+          mcpServers: [],
+          integrations: [
+            {
+              name: "Slack",
+              purpose: "Notifications",
+              package: null,
+              url: null,
+              scopes: [],
+              env: [],
+              setup: null,
+            },
+          ],
+        },
+      ],
+      setup: {
+        prerequisites: [],
+        steps: ["Brancher Slack"],
+        env: ["SLACK_TOKEN"],
+        accounts: ["Aucun compte requis", "GitHub"],
+        cost: null,
+        test: "Envoyer un ping test",
+        limits: null,
+      },
+    } as unknown as BuildFile;
+
+    const needs = serviceNeeds(build);
+    assert.ok(needs.some((item) => item.service === "Slack" && item.method === "connecteur"));
+    assert.ok(needs.some((item) => item.service === "GitHub" && item.method === "compte"));
+    assert.equal(
+      needs.some((item) => /aucun compte/i.test(item.service)),
+      false,
+    );
   });
 });

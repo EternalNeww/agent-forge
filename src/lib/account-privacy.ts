@@ -219,8 +219,10 @@ const apiPattern = /\bapi\b|outstand|\bmcp\b/i;
 
 export type ServiceNeed = {
   service: string;
-  method: "API" | "connecteur" | "copier-coller manuel";
+  method: "API" | "connecteur" | "copier-coller manuel" | "compte";
 };
+
+const skipAccountLine = /^(aucun compte|pas de compte|no account|none required|rien à brancher)\b/i;
 
 function cleanServiceName(name: string) {
   return name
@@ -268,13 +270,15 @@ export function serviceNeeds(build: BuildFile): ServiceNeed[] {
   }
 
   for (const line of build.setup.accounts) {
-    const manual = manualPattern.test(line);
-    if (/outstand/i.test(line)) {
+    const trimmed = line.trim();
+    if (!trimmed || skipAccountLine.test(trimmed)) continue;
+    const manual = manualPattern.test(trimmed);
+    if (/outstand/i.test(trimmed)) {
       add("Outstand", manual ? "copier-coller manuel" : "API");
       continue;
     }
-    const head = line.split(/\s+[@(]| via /i)[0] ?? line;
-    add(head, manual ? "copier-coller manuel" : "connecteur");
+    const head = trimmed.split(/\s+[@(]| via /i)[0] ?? trimmed;
+    add(head, manual ? "copier-coller manuel" : "compte");
   }
 
   return [...map.values()];

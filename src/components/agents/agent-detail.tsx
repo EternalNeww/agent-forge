@@ -66,7 +66,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
         </div>
       </header>
 
-      <aside className="mt-8 rounded-panel border border-border bg-pane p-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+      <aside className="z-0 mt-8 rounded-panel border border-border bg-pane p-5 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
         <h2 className="text-base font-semibold text-ink">Récupérer cet agent</h2>
         <CopyInstallButton
           text={message}
