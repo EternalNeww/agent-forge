@@ -537,15 +537,80 @@ function humanCron(cron: string, timezone: string | null) {
   return `${when}${timezone ? ` (${timezone})` : ""}`;
 }
 
-function knownTargets(agents: BuildAgent[], links: string[]) {
+type ConnectionRefIndex = {
+  targets: Set<string>;
+  integrationNames: Set<string>;
+  agentRefs: Set<string>;
+  routineNames: Set<string>;
+  skillNames: Set<string>;
+  linkSlugs: Set<string>;
+};
+
+function buildConnectionRefIndex(
+  agents: BuildAgent[],
+  links: string[],
+  rootIntegrations: Integration[],
+  routines: Routine[],
+  skills: Skill[],
+): ConnectionRefIndex {
+  const integrationNames = new Set<string>();
   const targets = new Set<string>();
+  const agentRefs = new Set<string>();
+
+  const addIntegration = (tool: Integration) => {
+    if (!tool.name) return;
+    const key = tool.name.toLowerCase();
+    integrationNames.add(key);
+    targets.add(key);
+  };
+
+  for (const integration of rootIntegrations) addIntegration(integration);
   for (const agent of agents) {
+    agentRefs.add(agent.id.toLowerCase());
+    if (agent.name) agentRefs.add(agent.name.toLowerCase());
     targets.add(agent.id.toLowerCase());
-    targets.add(agent.name.toLowerCase());
-    for (const tool of [...agent.mcpServers, ...agent.integrations]) targets.add(tool.name.toLowerCase());
+    if (agent.name) targets.add(agent.name.toLowerCase());
+    for (const tool of [...agent.mcpServers, ...agent.integrations]) addIntegration(tool);
+    for (const skillId of agent.skills) targets.add(skillId.toLowerCase());
   }
-  for (const link of links) targets.add(link.toLowerCase());
-  return targets;
+
+  const routineNames = new Set<string>();
+  for (const routine of routines) {
+    if (!routine.name) continue;
+    const key = routine.name.toLowerCase();
+    routineNames.add(key);
+    targets.add(key);
+  }
+
+  const skillNames = new Set<string>();
+  for (const skill of skills) {
+    if (!skill.name) continue;
+    const key = skill.name.toLowerCase();
+    skillNames.add(key);
+    targets.add(key);
+  }
+
+  const linkSlugs = new Set<string>();
+  for (const link of links) {
+    const key = link.toLowerCase();
+    linkSlugs.add(key);
+    targets.add(key);
+  }
+
+  return { targets, integrationNames, agentRefs, routineNames, skillNames, linkSlugs };
+}
+
+function missingConnectionEndpointMessage(edge: Connection, endpoint: string, index: ConnectionRefIndex) {
+  const key = endpoint.toLowerCase();
+  const unknown =
+    !index.agentRefs.has(key) &&
+    !index.routineNames.has(key) &&
+    !index.skillNames.has(key) &&
+    !index.linkSlugs.has(key);
+  if (unknown && !index.integrationNames.has(key)) {
+    return `Ajoute « ${endpoint} » aux intégrations.`;
+  }
+  return `La connexion ${edge.from} → ${edge.to} cite « ${endpoint} », qui n'est déclaré ni comme agent, intégration, routine, skill ni slug dans links.`;
 }
 
 export function isPartialBuild(file: { notes: string | null; agents: { instructions: string }[]; skills: { content: string }[] }) {
@@ -558,11 +623,16 @@ export function isPartialBuild(file: { notes: string | null; agents: { instructi
   return publicNotes || partialSkill;
 }
 
-function checklistFor(file: Omit<BuildFile, "score" | "checklist" | "partial">, declared: { connections: boolean; integrations: boolean }) {
+function checklistFor(
+  file: Omit<BuildFile, "score" | "checklist" | "partial">,
+  declared: { connections: boolean; integrations: boolean },
+  refIndex: ConnectionRefIndex,
+) {
   const instructionsOk = file.agents.length > 0 && file.agents.every((agent) => agent.instructions.trim().length >= 20);
-  const hasTool = file.agents.some((agent) => agent.mcpServers.length + agent.integrations.length > 0);
+  const hasTool =
+    refIndex.integrationNames.size > 0 || file.agents.some((agent) => agent.mcpServers.length + agent.integrations.length > 0);
   const integrationsOk = hasTool || file.integrationsNone;
-  const targets = knownTargets(file.agents, file.links);
+  const targets = refIndex.targets;
   const edgesOk =
     file.connections.every(
       (edge) => edge.from.trim() && edge.to.trim() && targets.has(edge.from.toLowerCase()) && targets.has(edge.to.toLowerCase()),
@@ -593,7 +663,7 @@ function checklistFor(file: Omit<BuildFile, "score" | "checklist" | "partial">, 
       label: "Connexions cohérentes",
       ok: connectionsOk,
       required: true,
-      hint: "Chaque from / to doit nommer un agent, un outil ou un slug publié. Un système à plusieurs agents doit dire qui parle à qui.",
+      hint: "Chaque from / to doit nommer un agent, une intégration, une routine, un skill ou un slug dans links. Un système à plusieurs agents doit dire qui parle à qui.",
     },
     {
       id: "schedule",
@@ -725,7 +795,13 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
         if (!record) return false;
         return isNone(record.mcp_servers ?? record.mcpServers) && isNone(record.integrations ?? "none");
       }));
-  const hasTool = agents.some((agent) => agent.mcpServers.length + agent.integrations.length > 0);
+  const rootIntegrationList = isNone(rootIntegrations) ? [] : readIntegrationList(rootIntegrations);
+  const agentIds = new Set(agents.map((agent) => agent.id));
+  const skillRead = readSkills(root.skills ?? build.skills, agentIds);
+  const routineRead = readRoutines(root.routines ?? build.routines, agentIds);
+
+  const hasTool =
+    rootIntegrationList.length > 0 || agents.some((agent) => agent.mcpServers.length + agent.integrations.length > 0);
   if (!hasTool && !explicitNone && !isNone(rootIntegrations)) {
     errors.push({
       path: "integrations",
@@ -736,7 +812,8 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
   const connectionsDeclared = Array.isArray(root.connections) || Array.isArray(build.connections);
   const connections = readConnections(root.connections ?? build.connections);
   const links = stringList(root.links ?? build.links);
-  const targets = knownTargets(agents, links);
+  const refIndex = buildConnectionRefIndex(agents, links, rootIntegrationList, routineRead.routines, skillRead.skills);
+  const targets = refIndex.targets;
   if (!connectionsDeclared) {
     errors.push({ path: "connections", message: "Ajoutez connections: [] ou les liens du graphe (from, to, type, payload)." });
   }
@@ -748,12 +825,13 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
       errors.push({ path: "connections", message: "Chaque connexion a un from et un to." });
       continue;
     }
-    if (!targets.has(edge.from.toLowerCase()) || !targets.has(edge.to.toLowerCase())) {
-      const missing = !targets.has(edge.from.toLowerCase()) ? edge.from : edge.to;
+    for (const endpoint of [edge.from, edge.to]) {
+      if (targets.has(endpoint.toLowerCase())) continue;
       errors.push({
         path: "connections",
-        message: `La connexion ${edge.from} → ${edge.to} pointe vers « ${missing} », qui n'est ni un agent, ni un outil, ni un slug dans links.`,
+        message: missingConnectionEndpointMessage(edge, endpoint, refIndex),
       });
+      break;
     }
   }
 
@@ -776,9 +854,6 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
     errors.push({ path: "example_run", message: "Ajoutez example_run.input et example_run.output, un cas réel." });
   }
 
-  const agentIds = new Set(agents.map((agent) => agent.id));
-  const skillRead = readSkills(root.skills ?? build.skills, agentIds);
-  const routineRead = readRoutines(root.routines ?? build.routines, agentIds);
   errors.push(...skillRead.errors, ...routineRead.errors);
 
   const draft = {
@@ -802,7 +877,11 @@ export function parseBuild(raw: string): Omit<FileReview, "hash" | "blocked" | "
     links,
     integrationsNone: explicitNone || isNone(rootIntegrations),
   };
-  const checked = checklistFor(draft, { connections: connectionsDeclared, integrations: hasTool || explicitNone || isNone(rootIntegrations) });
+  const checked = checklistFor(
+    draft,
+    { connections: connectionsDeclared, integrations: hasTool || explicitNone || isNone(rootIntegrations) },
+    refIndex,
+  );
   const partial = isPartialBuild(draft);
   const score = partial ? Math.min(checked.score, 80) : checked.score;
 

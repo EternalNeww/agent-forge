@@ -72,14 +72,18 @@ You are preparing an AgenticsFoundry build file from YOUR session for the person
 
 Read ${schema} and produce one AGENT.md, format ${BUILD_FORMAT}. Reply with the file only, starting with ---.
 
-Inspect THIS session. Do not invent. If you cannot see something, write "À COMPLÉTER :" and ask one question after the file. Never write a secret value. Environment variables are names only.
+Inspect THIS session. Do not invent. If you cannot see something, write "À COMPLÉTER :" and ask one question after the file, except for the system prompt: if you cannot read it verbatim, rebuild it from what you do see (role, rules, description, capabilities) instead of leaving instructions empty. Never write a secret value. Environment variables are names only.
+
+Chaque connecteur ou outil externe que tu utilises (y compris ceux cités dans tes règles ou dans connections : X, Slack, Gmail, etc.) doit figurer dans integrations avec son name et son purpose (noms de variables seulement). Les connections ne doivent pointer que vers des éléments déclarés dans le fichier : agents, intégrations, routines, skills, ou slugs dans links.
+
+Every external connector or tool you use (including those named in your rules or in connections, e.g. X, Slack, Gmail) must appear in integrations with name and purpose (env var names only). connections may only reference elements declared in the file: agents, integrations, routines, skills, or slugs in links.
 
 Export everything you actually have:
-- agents: id, name, role, platform, model, and the full system prompt verbatim (a Markdown section ## <id> for each agent).
+- agents: id, name, role, platform, model, and the full system prompt verbatim (a Markdown section ## <id> for each agent). If the full prompt is not visible, reconstruct your instructions from what you see in-session (role, rules, description) instead of "À COMPLÉTER".
 - skills: name, description (when to use it), content = the full SKILL.md verbatim, helper_files with path and content verbatim, used_by agent ids. If there are none, skills: [].
 - routines: name, trigger.type (schedule, event, webhook, or manual), trigger.cron or trigger.cadence (human text such as "Every Friday" when no cron is published), trigger.timezone, trigger.event_source (gmail, slack, github, …), trigger.filter, prompt = the saved prompt verbatim, delivers_to, agent id, timing (exact or flexible). If there are none, routines: [].
-- MCP servers, plugins, connectors and APIs: name, purpose, package or URL, scopes, env var names, setup link. If there are none, integrations: none.
-- connections: from, to, type, payload, condition. Every endpoint must be an agent id, a tool name, or a link slug.
+- MCP servers, plugins, connectors and APIs: name, purpose, package or URL, scopes, env var names, setup link. List every connector you reference in connections or in your rules. If there are none, integrations: none.
+- connections: from, to, type, payload, condition. Every endpoint must be an agent id, an integration name, a routine name, a skill name, or a link slug.
 - workflow: ordered steps.
 - triggers: schedule or manual.
 - setup: prerequisites, steps, env names, accounts, cost, test, limits.
